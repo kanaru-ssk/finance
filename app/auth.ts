@@ -18,7 +18,8 @@ export const auth = createMiddleware<{ Bindings: Env; Variables: { user: User } 
       return c.text("Forbidden", 403);
     }
 
-    c.set("user", await findOrCreateUser(c.env.DB, email));
+    const user = await findOrCreateUser(c.env.DB, email);
+    c.set("user", user);
     await next();
   },
 );
@@ -32,6 +33,8 @@ async function findOrCreateUser(db: D1Database, email: string): Promise<User> {
     return found;
   }
 
+  // 同時リクエストで先に作られていた場合も既存行を返すため、値を変えない UPDATE にしている。
+  // DO NOTHING だと衝突時に RETURNING が何も返さない。
   const created = await db
     .prepare(
       "INSERT INTO users (email) VALUES (?) ON CONFLICT (email) DO UPDATE SET email = excluded.email RETURNING id, email",
