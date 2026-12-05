@@ -28,7 +28,7 @@ Worker 単位の Cloudflare Access で保護する（ダッシュボード: Work
 
 ## development
 
-Node.js 22.18 以上が必要（テストで `cloudflare.config.ts` を読み込むため）。
+Node.js 26（CI と同じ）を使う。
 
 ```sh
 npm ci
@@ -52,6 +52,14 @@ npm run dev               # http://localhost:5173
 - Worker の設定は `cloudflare.config.ts` から読み込み、D1 はローカルのものを使う（本番には接続しない）
 - 各テストファイルの開始時に `db/migrations` を適用する（[test/setup.ts](test/setup.ts)）
 - Access の認証は `ctx.access` を差し込んで再現する（[test/auth.test.ts](test/auth.test.ts)）
+
+## dependencies
+
+- バージョンは全て `^` で指定し、minor・patch は範囲内で更新できるようにする
+- [Dependabot](.github/dependabot.yml) が npm と GitHub Actions を毎日確認する。minor・patch は 1 つの PR にまとめ、major は個別の PR になる
+- サプライチェーン対策
+  - 公開から 3 日経っていないバージョンは使わない（[.npmrc](.npmrc) の `min-release-age`、Dependabot の `cooldown`）
+  - 依存パッケージのインストールスクリプトは実行しない（npm 11 の既定）。必要なものだけ `npm install-scripts approve` で `package.json` の `allowScripts` に追加する
 
 ## deployment
 
