@@ -10,7 +10,6 @@ export default defineConfig({
     domains: ["finance.kanaru.jp"],
     workersDev: false,
     access: {
-      // cf dev で Access 認証済みのリクエストを再現する（本番には影響しない）
       dev: { aud: "finance-dev", identity: { email: "dev@example.com" } },
     },
     env: {
