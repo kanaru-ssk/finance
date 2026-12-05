@@ -7,7 +7,6 @@ updates:
       interval: daily
       time: "09:00"
       timezone: Asia/Tokyo
-    # .npmrc の min-release-age と揃える
     cooldown:
       default-days: 3
     groups:
