@@ -57,6 +57,9 @@ npm run dev               # http://localhost:5173
 
 - バージョンは全て `^` で指定し、minor・patch は範囲内で更新できるようにする
 - [Dependabot](.github/dependabot.yml) が npm と GitHub Actions を毎日確認する。minor・patch は 1 つの PR にまとめ、major は個別の PR になる
+- minor・patch の PR は [dependabot-automerge.yaml](.github/workflows/dependabot-automerge.yaml) が自動マージを設定し、test が通るとマージ・デプロイされる。major は手動でマージする
+  - リポジトリ設定 Settings > General > Allow auto-merge を有効にする
+  - Dependabot シークレット `DEPENDABOT_AUTOMERGE_TOKEN` が必要（このリポジトリだけを対象にした fine-grained PAT。権限は Contents と Pull requests の Read and write）
 - サプライチェーン対策
   - 公開から 3 日経っていないバージョンは使わない（[.npmrc](.npmrc) の `min-release-age`、Dependabot の `cooldown`）
   - 依存パッケージのインストールスクリプトは実行しない（npm 11 の既定）。必要なものだけ `npm install-scripts approve` で `package.json` の `allowScripts` に追加する
