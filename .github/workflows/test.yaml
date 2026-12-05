@@ -7,7 +7,6 @@ on:
 permissions:
   contents: read
 
-# deploy から呼ばれたときは head_ref が空なので run ごとに分ける
 concurrency:
   group: test-${{ github.head_ref || github.run_id }}
   cancel-in-progress: true
