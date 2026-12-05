@@ -9,7 +9,7 @@
     "types": "cf workers types",
     "check": "cf workers types && vp check",
     "fix": "cf workers types && vp check --fix",
-    "test": "vp test",
+    "test": "vp test run",
     "db:new": "cf d1 migrations create --dir db/migrations",
     "db:migrate:local": "cf d1 migrations apply c8ffd0f8-0b5c-450c-b413-5a5225dfca20 --local --dir db/migrations",
     "db:migrate:remote": "cf d1 migrations apply c8ffd0f8-0b5c-450c-b413-5a5225dfca20 --dir db/migrations"

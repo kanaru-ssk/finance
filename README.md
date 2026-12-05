@@ -38,12 +38,12 @@ npm run dev               # http://localhost:5173
 
 ローカルの D1 などの状態は `.cloudflare/state` に保存される。
 
-| command         | 内容                                                |
-| --------------- | --------------------------------------------------- |
-| `npm run dev`   | 開発サーバーを起動                                  |
-| `npm test`      | テストを watch モードで実行（`-- run` で 1 回だけ） |
-| `npm run check` | 型生成、フォーマット・lint・型チェック              |
-| `npm run fix`   | `check` に加えてフォーマット・lint を自動修正       |
+| command         | 内容                                          |
+| --------------- | --------------------------------------------- |
+| `npm run dev`   | 開発サーバーを起動                            |
+| `npm test`      | テストを実行                                  |
+| `npm run check` | 型生成、フォーマット・lint・型チェック        |
+| `npm run fix`   | `check` に加えてフォーマット・lint を自動修正 |
 
 ## test
 
