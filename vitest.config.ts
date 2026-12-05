@@ -12,11 +12,10 @@ export default defineConfig(async () => {
   return {
     plugins: [
       cloudflareTest({
-        config: true, // cloudflare.config.ts
+        config: true,
         main: "./app/index.ts",
         remoteBindings: false,
         miniflare: {
-          // db/schema.sql との比較用
           d1Databases: { SCHEMA_DB: "schema" },
         },
       }),
