@@ -18,6 +18,32 @@
 スキーマを変更するときは `db/schema.sql` を編集し、同じ変更を `npm run db:new <name>` で作ったマイグレーションに書く。
 マイグレーションを全て適用した結果が `db/schema.sql` と一致することはテスト（[test/schema.test.ts](test/schema.test.ts)）で確認している。
 
+### マイグレーションの運用
+
+デプロイはマイグレーション（remote）を適用してから新しいコードを反映するため、その間は新しいスキーマで古いコードが動く。
+
+- マイグレーションは古いコードのまま動く変更（列・テーブル・インデックスの追加など）にする
+- 列・テーブルの削除や名前の変更は 2 回のリリースに分ける
+  1. 新しい列・テーブルを追加し、コードを新しい方だけを使うように切り替える
+  2. 古いコードが動いていないことを確認してから、古い列・テーブルを削除する
+- 適用済みのマイグレーションは編集しない。修正は新しいマイグレーションで行う
+
+### D1 の復元
+
+マイグレーションやデータ操作を誤った場合は、D1 の Time Travel で過去の時点に戻す（保持期間は Workers Free で 7 日、Paid で 30 日）。
+復元するとその時点以降の書き込みは全て失われる。
+
+```sh
+# 危険な操作の前に、現在のブックマークを控えておく
+npx cf d1 time-travel get-bookmark c8ffd0f8-0b5c-450c-b413-5a5225dfca20
+
+# 控えたブックマーク、または時刻（ISO 8601）を指定して復元する
+npx cf d1 time-travel restore c8ffd0f8-0b5c-450c-b413-5a5225dfca20 --bookmark <bookmark>
+npx cf d1 time-travel restore c8ffd0f8-0b5c-450c-b413-5a5225dfca20 --timestamp 2026-12-01T00:00:00+09:00
+```
+
+復元はコードを戻さないため、必要ならダッシュボード（Workers & Pages > finance > Deployments）で Worker も以前のバージョンにロールバックする。
+
 ## authentication
 
 Worker 単位の Cloudflare Access で保護する（ダッシュボード: Workers & Pages > finance > Access > All traffic）。
@@ -71,3 +97,17 @@ GitHub Actions（[test.yaml](.github/workflows/test.yaml)、[deploy.yaml](.githu
 - deploy: リリースを公開したときに実行。test が通ったら D1 マイグレーション（remote）、ビルドしてデプロイ
   - GitHub の Releases で main を対象にタグを作成してリリースを公開する（例: `gh release create <tag> --target main --generate-notes`）
 - リポジトリシークレット `CLOUDFLARE_API_TOKEN` が必要
+
+### actions.lock
+
+[.github/workflows/actions.lock](.github/workflows/actions.lock) はワークフローが使う Action のコミットを固定するロックファイル。記載の無い Action は実行できず、記載されたコミットが実行される。手で編集せず、[gh-actions-lock](https://github.com/github/gh-actions-lock) で生成する。
+
+```sh
+gh extension install github/gh-actions-lock  # 初回のみ
+
+gh actions-lock                # ワークフローの追加・削除や uses: を変更したら実行してコミットする
+gh actions-lock --verify-local # lockfile が全ての uses: を含むか確認する
+```
+
+- Action のバージョンは `actions/checkout@v7.0.1` のように完全なタグで指定する（`v7` のような動くタグにしない）
+- Dependabot が Action を更新する PR では lockfile も一緒に更新される
