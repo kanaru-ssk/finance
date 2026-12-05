@@ -18,7 +18,6 @@
 
 スキーマを変更するときは `db/schema.sql` を編集し、同じ変更を `npm run db:new <name>` で作ったマイグレーションに書く。
 マイグレーションを全て適用した結果が `db/schema.sql` と一致することはテスト（[test/schema.test.ts](test/schema.test.ts)）で確認している。
-既存データを移し替えるマイグレーションは、移行結果をテスト（[test/migrations.test.ts](test/migrations.test.ts)）で確認する。
 
 ### マイグレーションの運用
 
