@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import app from "../app/index.ts";
 
-// Access を通過したリクエストを再現するため、ctx.access を差し込んで Worker を呼ぶ
+// Access を通過したリクエストを ctx.access の差し込みで再現する
 function request(identity?: CloudflareAccessIdentity): Promise<Response> {
   const ctx = createExecutionContext();
   if (identity) {

@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 
-# PR は新しい push で古い実行をキャンセルする。deploy から呼ばれた場合は run ごとに別グループ
+# deploy から呼ばれたときは head_ref が空なので run ごとに分ける
 concurrency:
   group: test-${{ github.head_ref || github.run_id }}
   cancel-in-progress: true
