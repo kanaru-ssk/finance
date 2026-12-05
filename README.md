@@ -22,3 +22,11 @@ Worker 単位の Cloudflare Access で保護する（ダッシュボード: Work
 - Worker は `ctx.access` で認証済みかを判定し、無ければ 403 を返す（JWT はランタイムが検証済み）
 - 認証済みメールアドレスで `users` を検索し、無ければ作成する
 - ローカルでは `cloudflare.config.ts` の `access.dev` が認証済みユーザーを再現する
+
+## deployment
+
+GitHub Actions（[test.yaml](.github/workflows/test.yaml)、[deploy.yaml](.github/workflows/deploy.yaml)）で実行する。
+
+- test: PR と deploy から実行。`npm run check`、ビルド、デプロイの dry run
+- deploy: main への push で実行。test が通ったら D1 マイグレーション（remote）、ビルドしてデプロイ
+- リポジトリシークレット `CLOUDFLARE_API_TOKEN` が必要
