@@ -1,26 +1,25 @@
 import { createMiddleware } from "hono/factory";
+import type { AppEnv } from "../types.ts";
 
 export type User = { id: number; email: string };
 
 // ctx.access は Access の JWT をランタイムが検証したリクエストにだけ付く
-export const auth = createMiddleware<{ Bindings: Env; Variables: { user: User } }>(
-  async (c, next) => {
-    const access = (c.executionCtx as ExecutionContext).access;
-    if (!access) {
-      return c.text("Forbidden", 403);
-    }
+export const auth = createMiddleware<AppEnv>(async (c, next) => {
+  const access = (c.executionCtx as ExecutionContext).access;
+  if (!access) {
+    return c.text("Forbidden", 403);
+  }
 
-    const identity = await access.getIdentity();
-    const email = identity?.email?.toLowerCase();
-    if (!email) {
-      return c.text("Forbidden", 403);
-    }
+  const identity = await access.getIdentity();
+  const email = identity?.email?.toLowerCase();
+  if (!email) {
+    return c.text("Forbidden", 403);
+  }
 
-    const user = await findOrCreateUser(c.env.DB, email);
-    c.set("user", user);
-    await next();
-  },
-);
+  const user = await findOrCreateUser(c.env.DB, email);
+  c.set("user", user);
+  await next();
+});
 
 async function findOrCreateUser(db: D1Database, email: string): Promise<User> {
   const found = await db
