@@ -1,6 +1,5 @@
 -- Migration number: 0002 	 2026-12-05T17:19:59.772Z
 
--- balance_snapshots に user_id を追加する。データがまだ無いので作り直す
 DROP TABLE balance_snapshots;
 
 CREATE TABLE balance_snapshots (
