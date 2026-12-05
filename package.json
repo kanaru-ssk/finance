@@ -11,8 +11,10 @@
     "fix": "cf workers types && vp check --fix",
     "test": "vp test run",
     "db:new": "cf d1 migrations create --dir db/migrations",
-    "db:migrate:local": "cf d1 migrations apply c8ffd0f8-0b5c-450c-b413-5a5225dfca20 --local --dir db/migrations",
-    "db:migrate:remote": "cf d1 migrations apply c8ffd0f8-0b5c-450c-b413-5a5225dfca20 --dir db/migrations"
+    "db:migrate:local": "cf d1 migrations apply $npm_package_config_d1DatabaseId --local --dir db/migrations",
+    "db:migrate:remote": "cf d1 migrations apply $npm_package_config_d1DatabaseId --dir db/migrations",
+    "db:bookmark": "cf d1 time-travel get-bookmark $npm_package_config_d1DatabaseId",
+    "db:restore": "cf d1 time-travel restore $npm_package_config_d1DatabaseId"
   },
   "dependencies": {
     "hono": "^4.13.23"
@@ -26,6 +28,9 @@
   },
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.0"
+  },
+  "config": {
+    "d1DatabaseId": "c8ffd0f8-0b5c-450c-b413-5a5225dfca20"
   },
   "allowScripts": {
     "workerd": false,

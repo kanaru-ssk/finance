@@ -11,6 +11,7 @@
 --   * インデックスは対象テーブルの直下に置き、idx_<テーブル名>_<列名>... と命名する（UNIQUE も同じ）。
 
 -- ユーザー（Cloudflare Access のメールアドレスで識別）
+--   IdP によって大文字・小文字の表記が変わっても同じユーザーになるよう、アプリが email を小文字にして保存する。
 CREATE TABLE users (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   email      TEXT    NOT NULL,
@@ -31,7 +32,7 @@ CREATE TABLE accounts (
 ) STRICT;
 
 CREATE UNIQUE INDEX idx_accounts_user_id_name ON accounts(user_id, name);
-CREATE UNIQUE INDEX idx_accounts_id_user_id   ON accounts(id, user_id);  -- transactions の複合外部キーの参照先
+CREATE UNIQUE INDEX idx_accounts_id_user_id   ON accounts(id, user_id);  -- transactions・balance_snapshots の複合外部キーの参照先
 
 -- カテゴリ
 CREATE TABLE categories (
@@ -75,11 +76,14 @@ CREATE INDEX idx_transactions_transfer_id      ON transactions(transfer_id)     
 --   その日の取引をすべて反映した日末の残高。取引の積み上げと食い違う場合はこちらを正とする。
 CREATE TABLE balance_snapshots (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
-  account_id INTEGER NOT NULL REFERENCES accounts(id),
+  user_id    INTEGER NOT NULL REFERENCES users(id),
+  account_id INTEGER NOT NULL,
   date       TEXT    NOT NULL CHECK (date(date) IS date),
   balance    INTEGER NOT NULL,
   created_at INTEGER NOT NULL DEFAULT (unixepoch()),
-  updated_at INTEGER NOT NULL DEFAULT (unixepoch())
+  updated_at INTEGER NOT NULL DEFAULT (unixepoch()),
+  -- 口座がスナップショットと同じユーザーのものであることを保証する
+  FOREIGN KEY (account_id, user_id) REFERENCES accounts(id, user_id)
 ) STRICT;
 
 CREATE UNIQUE INDEX idx_balance_snapshots_account_id_date ON balance_snapshots(account_id, date);

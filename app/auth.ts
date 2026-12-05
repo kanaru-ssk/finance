@@ -13,7 +13,8 @@ export const auth = createMiddleware<{ Bindings: Env; Variables: { user: User } 
     }
 
     const identity = await access.getIdentity();
-    const email = identity?.email;
+    // IdP によって大文字・小文字の表記が変わることがあるため、小文字に揃えて扱う
+    const email = identity?.email?.toLowerCase();
     if (!email) {
       return c.text("Forbidden", 403);
     }
