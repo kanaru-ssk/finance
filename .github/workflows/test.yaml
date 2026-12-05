@@ -1,0 +1,39 @@
+name: Test
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# PR は新しい push で古い実行をキャンセルする。deploy から呼ばれた場合は run ごとに別グループ
+concurrency:
+  group: test-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  CF_SEND_TELEMETRY: "false"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: latest
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npx cf build
+      - run: npx cf deploy --prebuilt --mode production --dry-run
+
+      # deploy から呼ばれたときは、このビルドをそのままデプロイに使う
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-output
+          path: .cloudflare/output
+          include-hidden-files: true
+          retention-days: 1
