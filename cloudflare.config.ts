@@ -1,6 +1,5 @@
 import { bindings, defineConfig } from "cf/config";
 import * as entrypoint from "./app/index.ts" with { type: "cf-worker" };
-// D1 の ID は npm scripts からも使うため package.json の config にだけ書く
 import pkg from "./package.json" with { type: "json" };
 
 export default defineConfig({

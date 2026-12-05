@@ -12,13 +12,10 @@ export default defineConfig(async () => {
   return {
     plugins: [
       cloudflareTest({
-        // Worker の設定は cloudflare.config.ts から読む
         config: true,
         main: "./app/index.ts",
-        // テストはローカルの D1 だけを使い、本番リソースには接続しない
         remoteBindings: false,
         miniflare: {
-          // db/schema.sql を流す比較用の D1（テスト専用）
           d1Databases: { SCHEMA_DB: "schema" },
         },
       }),

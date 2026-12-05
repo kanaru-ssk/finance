@@ -7,7 +7,6 @@ permissions:
 
 jobs:
   auto-merge:
-    # Dependabot が作成し、最後の push も Dependabot の PR だけを対象にする
     if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
@@ -16,7 +15,6 @@ jobs:
     steps:
       - id: metadata
         uses: dependabot/fetch-metadata@v3.1.0
-      # update-type は PR に含まれる更新のうち最も大きいもの。major は手動でレビューする
       - if: steps.metadata.outputs.update-type != 'version-update:semver-major'
         run: gh pr merge --auto --merge "$PR_URL"
         env:

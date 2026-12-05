@@ -7,7 +7,6 @@ on:
 permissions:
   contents: read
 
-# デプロイは直列にし、途中のデプロイを中断しない
 concurrency:
   group: deploy
   cancel-in-progress: false

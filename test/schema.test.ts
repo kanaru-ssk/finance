@@ -4,7 +4,7 @@ import { expect, inject, it } from "vitest";
 
 type SchemaObject = { type: string; name: string; sql: string };
 
-// テーブル・インデックスなどの定義を、コメントや空白・引用符の違いを無視して取り出す
+// コメント・空白・引用符の違いは無視して比較する
 async function dumpSchema(db: D1Database): Promise<SchemaObject[]> {
   const { results } = await db
     .prepare(

@@ -7,10 +7,8 @@ updates:
       interval: daily
       time: "09:00"
       timezone: Asia/Tokyo
-    # .npmrc の min-release-age と揃え、公開から 3 日経ったバージョンだけを提案する
     cooldown:
       default-days: 3
-    # minor・patch はまとめて 1 つの PR にする。major は個別の PR
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
