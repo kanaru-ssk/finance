@@ -1,0 +1,28 @@
+{
+  "name": "finance",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy",
+    "types": "cf workers types",
+    "check": "cf workers types && vp check",
+    "fix": "cf workers types && vp check --fix",
+    "db:new": "cf d1 migrations create --dir db/migrations",
+    "db:migrate:local": "cf d1 migrations apply c8ffd0f8-0b5c-450c-b413-5a5225dfca20 --local --dir db/migrations",
+    "db:migrate:remote": "cf d1 migrations apply c8ffd0f8-0b5c-450c-b413-5a5225dfca20 --dir db/migrations"
+  },
+  "dependencies": {
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0-rc.9",
+    "cf": "^1.0.0-rc.7",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
+    "vite-plus": "1.9.0"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
+  }
+}
