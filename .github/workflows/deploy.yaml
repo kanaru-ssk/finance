@@ -31,9 +31,5 @@ jobs:
           node-version: latest
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v8
-        with:
-          name: build-output
-          path: .cloudflare/output
       - run: npm run db:migrate:remote
-      - run: npx cf deploy --prebuilt --mode production
+      - run: npm run deploy

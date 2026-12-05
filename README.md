@@ -28,5 +28,5 @@ Worker 単位の Cloudflare Access で保護する（ダッシュボード: Work
 GitHub Actions（[test.yaml](.github/workflows/test.yaml)、[deploy.yaml](.github/workflows/deploy.yaml)）で実行する。
 
 - test: PR と deploy から実行。`npm run check`、ビルド、デプロイの dry run
-- deploy: main への push で実行。test のビルド成果物を使い、D1 マイグレーション（remote）、デプロイ
+- deploy: main への push で実行。test が通ったら D1 マイグレーション（remote）、ビルドしてデプロイ
 - リポジトリシークレット `CLOUDFLARE_API_TOKEN` が必要
