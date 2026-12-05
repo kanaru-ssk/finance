@@ -18,8 +18,8 @@ export default defineConfig(async () => {
         // テストはローカルの D1 だけを使い、本番リソースには接続しない
         remoteBindings: false,
         miniflare: {
-          // db/schema.sql を流す比較用の D1（テスト専用）
-          d1Databases: { SCHEMA_DB: "schema" },
+          // テスト専用の D1。SCHEMA_DB は db/schema.sql を流す比較用、MIGRATION_DB はマイグレーションの移行確認用
+          d1Databases: { SCHEMA_DB: "schema", MIGRATION_DB: "migration" },
         },
       }),
     ],

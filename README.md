@@ -14,9 +14,11 @@
 
 - [db/schema.sql](db/schema.sql): スキーマ設計（正）
 - [db/migrations](db/migrations): DB への反映用マイグレーション
+- D1 の ID は `package.json` の `config.d1DatabaseId` にだけ書き、npm scripts と `cloudflare.config.ts` はそこから読む
 
 スキーマを変更するときは `db/schema.sql` を編集し、同じ変更を `npm run db:new <name>` で作ったマイグレーションに書く。
 マイグレーションを全て適用した結果が `db/schema.sql` と一致することはテスト（[test/schema.test.ts](test/schema.test.ts)）で確認している。
+既存データを移し替えるマイグレーションは、移行結果をテスト（[test/migrations.test.ts](test/migrations.test.ts)）で確認する。
 
 ### マイグレーションの運用
 
@@ -35,11 +37,11 @@
 
 ```sh
 # 危険な操作の前に、現在のブックマークを控えておく
-npx cf d1 time-travel get-bookmark c8ffd0f8-0b5c-450c-b413-5a5225dfca20
+npm run db:bookmark
 
 # 控えたブックマーク、または時刻（ISO 8601）を指定して復元する
-npx cf d1 time-travel restore c8ffd0f8-0b5c-450c-b413-5a5225dfca20 --bookmark <bookmark>
-npx cf d1 time-travel restore c8ffd0f8-0b5c-450c-b413-5a5225dfca20 --timestamp 2026-12-01T00:00:00+09:00
+npm run db:restore -- --bookmark <bookmark>
+npm run db:restore -- --timestamp 2026-12-01T00:00:00+09:00
 ```
 
 復元はコードを戻さないため、必要ならダッシュボード（Workers & Pages > finance > Deployments）で Worker も以前のバージョンにロールバックする。

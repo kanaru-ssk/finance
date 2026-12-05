@@ -42,6 +42,14 @@ describe("auth", () => {
     expect(count).toBe(1);
   });
 
+  it("メールアドレスの大文字・小文字が違っても同じユーザーになる", async () => {
+    const lower = await request({ email: "carol@example.com" });
+    const mixed = await request({ email: "Carol@Example.COM" });
+    const { user } = await lower.json<{ user: { id: number; email: string } }>();
+    expect(user.email).toBe("carol@example.com");
+    expect(await mixed.json()).toEqual({ user });
+  });
+
   it("メールアドレスが異なれば別のユーザーになる", async () => {
     const alice = await request({ email: "alice@example.com" });
     const bob = await request({ email: "bob@example.com" });

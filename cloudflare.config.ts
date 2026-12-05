@@ -1,5 +1,7 @@
 import { bindings, defineConfig } from "cf/config";
 import * as entrypoint from "./app/index.ts" with { type: "cf-worker" };
+// D1 の ID は npm scripts からも使うため package.json の config にだけ書く
+import pkg from "./package.json" with { type: "json" };
 
 export default defineConfig({
   accountId: "203b3ccca6de8a44c87adb2f4db36c9a",
@@ -13,7 +15,7 @@ export default defineConfig({
       dev: { aud: "finance-dev", identity: { email: "dev@example.com" } },
     },
     env: {
-      DB: bindings.d1({ name: "finance", id: "c8ffd0f8-0b5c-450c-b413-5a5225dfca20" }),
+      DB: bindings.d1({ name: "finance", id: pkg.config.d1DatabaseId }),
     },
   },
 });

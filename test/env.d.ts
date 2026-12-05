@@ -12,6 +12,7 @@ declare global {
   namespace Cloudflare {
     interface Env {
       SCHEMA_DB: D1Database;
+      MIGRATION_DB: D1Database;
     }
   }
 }
