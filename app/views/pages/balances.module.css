@@ -36,9 +36,14 @@
 .carried {
   opacity: 0.45;
 }
-/* 記録がなく、記録と取引から計算した残高 (今日・昨日) */
+/* 記録がなく、記録と取引から計算した残高 (今日・昨日)。表の下の注釈と対応する */
 .computed {
-  font-style: italic;
+  position: relative;
+}
+/* 右の余白に置き、ほかの行と数字の桁をそろえる */
+.mark {
+  position: absolute;
+  right: 1px;
 }
 /* 最初の記録より前 */
 .empty {
