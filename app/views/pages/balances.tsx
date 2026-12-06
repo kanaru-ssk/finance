@@ -26,7 +26,8 @@ export function BalancesPage({ today, accounts, balances, history, form }: Props
       <section class={ui.card}>
         <h2>残高を記録</h2>
         <p class={`${ui.muted} ${ui.small}`}>
-          その日の取引を反映した日末の残高を記録します。取引の積み上げと食い違う場合は記録した残高が優先されます。空欄の口座は記録しません。同じ日付の記録は上書きされます。
+          その日の取引を反映した日末の残高を記録します。取引の積み上げと食い違う場合は記録した残高が優先されます。初期値は直前の記録で、変えた口座だけが記録されます
+          (空欄や直前の記録と同じ残高は記録しません)。同じ日付の記録は上書きされます。
         </p>
         {active.length === 0 ? (
           <p class={ui.muted}>

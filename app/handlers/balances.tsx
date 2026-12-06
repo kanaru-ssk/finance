@@ -1,9 +1,15 @@
-import { snapshotHistory } from "../lib/balance.ts";
+import { latestSnapshots, snapshotHistory } from "../lib/balance.ts";
 import { today } from "../lib/date.ts";
-import { type FieldErrors, parseForm, parseOrUndefined } from "../lib/validation.ts";
+import {
+  type FieldErrors,
+  type FormValues,
+  parseForm,
+  parseOrUndefined,
+} from "../lib/validation.ts";
 import {
   deleteSnapshot,
   listSnapshots,
+  type SnapshotRow,
   upsertSnapshots,
 } from "../repositories/balance-snapshots.ts";
 import { snapshotFormSchema } from "../schemas/balance-snapshot.ts";
@@ -12,6 +18,15 @@ import { balancesOn } from "../services/asset-trend.ts";
 import type { AppContext } from "../types.ts";
 import type { FormState } from "../views/components/form.tsx";
 import { BalancesPage } from "../views/pages/balances.tsx";
+
+/** 日付は今日、各口座の残高は直前の記録 (記録のない口座は空欄) */
+function initialValues(date: string, snapshots: SnapshotRow[]): FormValues {
+  const values: FormValues = { date };
+  for (const [accountId, balance] of latestSnapshots(snapshots, date)) {
+    values[`balance_${accountId}`] = String(balance);
+  }
+  return values;
+}
 
 async function render(c: AppContext, form?: FormState) {
   const date = today();
@@ -25,7 +40,7 @@ async function render(c: AppContext, form?: FormState) {
       accounts={accounts}
       balances={balances}
       history={snapshotHistory(accounts, snapshots)}
-      form={form}
+      form={form ?? { values: initialValues(date, snapshots) }}
     />
   );
 }
@@ -53,7 +68,14 @@ export async function recordBalances(c: AppContext) {
     errors._form = "記録できない口座が含まれています";
     return c.html(await render(c, { values: form.values, errors }), 422);
   }
-  await upsertSnapshots(c.env.DB, userId, form.data);
+  // 直前の記録と同じ残高は記録しない (変えた口座だけ記録する)
+  const previous = latestSnapshots(await listSnapshots(c.env.DB, userId), form.data.date);
+  const entries = form.data.entries.filter((e) => previous.get(e.account_id) !== e.balance);
+  if (entries.length === 0) {
+    const errors = { _form: "直前の記録から変わった残高がありません" };
+    return c.html(await render(c, { values: form.values, errors }), 422);
+  }
+  await upsertSnapshots(c.env.DB, userId, { date: form.data.date, entries });
   return c.redirect("/balances", 303);
 }
 

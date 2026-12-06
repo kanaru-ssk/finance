@@ -304,6 +304,33 @@ describe("残高と CSV", () => {
     expect(html).toContain("¥120,000");
   });
 
+  it("フォームの初期値は直前の記録で、変えた口座だけ記録する", async () => {
+    const bank = await idOf("accounts", "銀行");
+    const card = await idOf("accounts", "カード");
+    const html = await (await request("/balances")).text();
+    expect(html).toContain(`name="balance_${bank}" value="120000"`);
+    expect(html).toContain(`name="balance_${card}" value="-20000"`);
+
+    const res = await post("/balances", {
+      date: "2026-02-15",
+      [`balance_${bank}`]: "120000",
+      [`balance_${card}`]: "-25000",
+    });
+    expect(res.status).toBe(303);
+    const recorded = (id: number) =>
+      count("SELECT count(*) AS n FROM balance_snapshots WHERE account_id = ?", id);
+    expect(await recorded(bank)).toBe(1);
+    expect(await recorded(card)).toBe(2);
+
+    const unchanged = await post("/balances", {
+      date: "2026-02-20",
+      [`balance_${bank}`]: "120000",
+      [`balance_${card}`]: "-25000",
+    });
+    expect(unchanged.status).toBe(422);
+    expect(await unchanged.text()).toContain("直前の記録から変わった残高がありません");
+  });
+
   it("残高の記録を削除できる", async () => {
     const id = (await env.DB.prepare("SELECT id FROM balance_snapshots LIMIT 1").first<{
       id: number;

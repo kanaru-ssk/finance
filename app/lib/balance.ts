@@ -93,3 +93,14 @@ export function snapshotHistory<A extends { id: number }>(
   });
   return { dates: ascending.toReversed(), rows };
 }
+
+/** 口座ごとに、date 以前で最新の記録の残高 */
+export function latestSnapshots(snapshots: Snapshot[], date: string): Map<number, number> {
+  const latest = new Map<number, Snapshot>();
+  for (const s of snapshots) {
+    if (s.date > date) continue;
+    const current = latest.get(s.account_id);
+    if (!current || current.date < s.date) latest.set(s.account_id, s);
+  }
+  return new Map([...latest].map(([id, s]) => [id, s.balance]));
+}

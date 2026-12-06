@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balancesAt, snapshotHistory } from "../app/lib/balance.ts";
+import { balancesAt, latestSnapshots, snapshotHistory } from "../app/lib/balance.ts";
 import { toCsv } from "../app/lib/csv.ts";
 import { addMonths, monthEnd, monthRange, today } from "../app/lib/date.ts";
 import { snapshotFormSchema } from "../app/schemas/balance-snapshot.ts";
@@ -60,6 +60,18 @@ describe("snapshotHistory", () => {
 
   it("記録がなければ空", () => {
     expect(snapshotHistory([{ id: 1 }], [])).toEqual({ dates: [], rows: [] });
+  });
+});
+
+describe("latestSnapshots", () => {
+  it("口座ごとに、基準日以前で最新の記録の残高を返す", () => {
+    const snapshots = [
+      { account_id: 1, date: "2026-03-31", balance: 300 },
+      { account_id: 1, date: "2026-01-31", balance: 100 },
+      { account_id: 2, date: "2026-04-30", balance: 400 },
+    ];
+    expect(latestSnapshots(snapshots, "2026-03-31")).toEqual(new Map([[1, 300]]));
+    expect(latestSnapshots(snapshots, "2026-02-28")).toEqual(new Map([[1, 100]]));
   });
 });
 
