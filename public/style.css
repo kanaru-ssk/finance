@@ -1,4 +1,4 @@
-/* 外部ライブラリを使わず、/style.css として配信する */
+/* 外部ライブラリを使わず、Workers Assets から /style.css として配信する */
 :root {
   color-scheme: light dark;
   --bg: #f6f6f4;

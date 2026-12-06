@@ -22,8 +22,6 @@ export default defineConfig(async () => {
     ],
     test: {
       setupFiles: ["./test/setup.ts"],
-      // Vitest は既定で CSS を空文字に置き換えるため、?raw で読み込む CSS は処理対象にする
-      css: { include: /\.css\?raw$/ },
       provide: { migrations, schema },
     },
   };

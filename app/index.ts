@@ -9,7 +9,6 @@ import { masterRoutes } from "./routes/masters.tsx";
 import { reportRoutes } from "./routes/reports.tsx";
 import { transactionRoutes } from "./routes/transactions.tsx";
 import type { AppEnv } from "./types.ts";
-import css from "./views/styles.css?raw";
 
 const app = new Hono<AppEnv>();
 
@@ -26,12 +25,6 @@ app.use(
 );
 app.use(csrf());
 app.use(auth);
-
-app.get("/style.css", (c) => {
-  c.header("Content-Type", "text/css; charset=utf-8");
-  c.header("Cache-Control", "private, max-age=3600");
-  return c.body(css);
-});
 
 app.route("/", dashboardRoutes);
 app.route("/", transactionRoutes);
