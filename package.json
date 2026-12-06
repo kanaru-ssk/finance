@@ -13,6 +13,7 @@
     "db:new": "cf d1 migrations create --dir db/migrations",
     "db:migrate:local": "cf d1 migrations apply $npm_package_config_d1DatabaseId --local --dir db/migrations",
     "db:migrate:remote": "cf d1 migrations apply $npm_package_config_d1DatabaseId --dir db/migrations",
+    "db:seed:local": "node scripts/seed-local.ts",
     "db:bookmark": "cf d1 time-travel get-bookmark $npm_package_config_d1DatabaseId",
     "db:restore": "cf d1 time-travel restore $npm_package_config_d1DatabaseId"
   },
@@ -23,6 +24,7 @@
   "devDependencies": {
     "@cloudflare/vite-plugin": "^2.0.0-rc.9",
     "@cloudflare/vitest-plugin": "^1.10.3",
+    "@types/node": "^26.6.11",
     "cf": "^1.0.0-rc.7",
     "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.0",
     "vite-plus": "^1.9.0"

@@ -55,6 +55,7 @@ app/
 # ローカル起動
 npm ci
 npm run db:migrate:local
+npm run db:seed:local
 npm run dev
 
 # 静的解析
