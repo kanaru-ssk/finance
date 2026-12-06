@@ -1,3 +1,16 @@
 td.wrap {
   white-space: normal;
+  /* 幅の狭い画面でメモが極端に細くなり、行が縦に伸びないようにする */
+  min-width: 10em;
+}
+/* 同じく「編集」「削除」が折り返さないようにする */
+.rowActions {
+  flex-wrap: nowrap;
+}
+.filter {
+  margin-bottom: 12px;
+}
+/* カードの枠を使わないので、幅の狭い画面では表だけ横にスクロールする */
+.scroll {
+  overflow-x: auto;
 }

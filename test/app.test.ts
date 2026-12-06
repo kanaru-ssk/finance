@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { beforeAll, describe, expect, it } from "vitest";
+import { addDays, today } from "../app/lib/date.ts";
 import { count, idOf, post, request } from "./helpers.ts";
 
 // このファイルのテストは順に実行され、同じ D1 を共有する
@@ -242,17 +243,12 @@ describe("残高と CSV", () => {
     const salary = await idOf("categories", "給与");
     const food = await idOf("categories", "食費");
 
-    expect(
-      (
-        await post("/balances", {
-          date: "2026-01-31",
-          [`balance_${bank}`]: "100,000",
-          [`balance_${card}`]: "-20000",
-        })
-      ).status,
-    ).toBe(303);
-    // 同じ日付は上書きされる
-    await post("/balances", { date: "2026-01-31", [`balance_${bank}`]: "120000" });
+    const record = (account: number, date: string, balance: string) =>
+      post("/balances", { account_id: String(account), date, balance });
+    expect((await record(bank, "2026-01-31", "100,000")).status).toBe(303);
+    expect((await record(card, "2026-01-31", "-20000")).status).toBe(303);
+    // 同じ口座・日付は上書きされる
+    await record(bank, "2026-01-31", "120000");
     expect(
       await count("SELECT count(*) AS n FROM balance_snapshots WHERE account_id = ?", bank),
     ).toBe(1);
@@ -295,6 +291,63 @@ describe("残高と CSV", () => {
     expect(tx).not.toContain("他人の口座");
     const other = await request("/export/transactions.csv", { email: "mallory@example.com" });
     expect((await other.text()).replace(/^﻿/, "").split("\r\n").filter(Boolean)).toHaveLength(1);
+  });
+
+  it("残高の記録を口座 × 日付の表で表示する", async () => {
+    const html = await (await request("/balances")).text();
+    expect(html).toContain("<th class=");
+    expect(html).toContain("2026-01-31");
+    expect(html).toContain("¥120,000");
+  });
+
+  it("今日・昨日の列は記録と取引から計算し、昨日まで編集できる", async () => {
+    const bank = await idOf("accounts", "銀行");
+    const todayDate = today();
+    const yesterday = addDays(todayDate, -1);
+    const html = await (await request("/balances")).text();
+    expect(html).toContain(todayDate);
+    // 昨日のセルは編集フォームへのリンク、今日のセルはリンクにしない
+    expect(html).toContain(`/balances/edit?account_id=${bank}&amp;date=${yesterday}`);
+    expect(html).not.toContain(`/balances/edit?account_id=${bank}&amp;date=${todayDate}`);
+
+    // 編集フォームの初期値は、記録がなければ直前の記録と取引から計算した残高
+    // (2026-01-31 の記録 120,000 + 2026-02-25 の給与 300,000)
+    const form = await (
+      await request(`/balances/edit?account_id=${bank}&date=${yesterday}`)
+    ).text();
+    expect(form).toContain('name="balance" value="420000"');
+    // 今日以降と、他のユーザーの口座の編集ページは無い
+    expect((await request(`/balances/edit?account_id=${bank}&date=${todayDate}`)).status).toBe(404);
+    expect(
+      (
+        await request(`/balances/edit?account_id=${bank}&date=${yesterday}`, {
+          email: "mallory@example.com",
+        })
+      ).status,
+    ).toBe(404);
+
+    const save = (date: string, balance: string) =>
+      post("/balances", { account_id: String(bank), date, balance });
+    expect((await save(todayDate, "1")).status).toBe(400);
+    const invalid = await save(yesterday, "abc");
+    expect(invalid.status).toBe(422);
+    expect(await invalid.text()).toContain("残高は整数で入力してください");
+    expect((await save(yesterday, "430000")).status).toBe(303);
+    expect(
+      await count(
+        "SELECT count(*) AS n FROM balance_snapshots WHERE account_id = ? AND date = ? AND balance = 430000",
+        bank,
+        yesterday,
+      ),
+    ).toBe(1);
+
+    // 他のユーザーの口座には記録できない
+    const res = await post(
+      "/balances",
+      { account_id: String(bank), date: yesterday, balance: "1" },
+      "mallory@example.com",
+    );
+    expect(res.status).toBe(404);
   });
 
   it("残高の記録を削除できる", async () => {

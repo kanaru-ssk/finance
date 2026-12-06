@@ -45,25 +45,3 @@ export async function assetTrend(
     }),
   };
 }
-
-/** ある日の日末残高 */
-export async function balancesOn(
-  db: D1Database,
-  userId: number,
-  date: string,
-): Promise<{ accounts: Master[]; balances: Map<number, number> }> {
-  const [accounts, sources] = await Promise.all([
-    listMasters(db, "accounts", userId),
-    loadBalanceSources(db, userId),
-  ]);
-  const result = balancesAt(
-    accounts.map((a) => a.id),
-    sources.dailyTotals,
-    sources.snapshots,
-    [date],
-  );
-  return {
-    accounts,
-    balances: new Map(accounts.map((a) => [a.id, result.get(a.id)![0]!])),
-  };
-}

@@ -46,3 +46,62 @@ export function balancesAt(
   }
   return result;
 }
+
+export type BalanceCell = {
+  balance: number;
+  /**
+   * recorded: その日の記録 / carried: 記録がなく直前の記録を引き継いだ /
+   * computed: 記録がなく、記録と取引から計算した (今日・昨日の列)
+   */
+  kind: "recorded" | "carried" | "computed";
+  /** その日の記録の ID (kind が recorded のとき) */
+  id?: number;
+};
+
+export type BalanceTable<A> = {
+  /** 記録のある日付と計算する日付 (古い順) */
+  dates: string[];
+  /** 口座ごとに、dates と同じ順のセル。最初の記録より前は null */
+  rows: { account: A; cells: (BalanceCell | null)[] }[];
+};
+
+/**
+ * 残高を口座 × 日付の表にする。
+ * 記録のない日付は、computed の日付なら計算した残高、それ以外は直前の記録の残高を引き継ぐ
+ *
+ * @param accounts 行の順に並べた口座。記録がなく無効な口座は行にしない
+ * @param computed 計算する日付と、口座ごとのその日付の残高 (balancesAt の結果)
+ */
+export function balanceTable<A extends { id: number; disabled_at: number | null }>(
+  accounts: A[],
+  snapshots: (Snapshot & { id: number })[],
+  computed: { dates: string[]; balances: Map<number, number[]> },
+): BalanceTable<A> {
+  const dates = [...new Set([...snapshots.map((s) => s.date), ...computed.dates])].toSorted();
+  const byAccount = new Map<number, Map<string, Snapshot & { id: number }>>();
+  for (const s of snapshots) {
+    const map = byAccount.get(s.account_id) ?? new Map();
+    map.set(s.date, s);
+    byAccount.set(s.account_id, map);
+  }
+
+  const rows = accounts.flatMap((account) => {
+    const recorded = byAccount.get(account.id);
+    if (!recorded && account.disabled_at) return [];
+    let last: number | undefined;
+    const cells = dates.map((date): BalanceCell | null => {
+      const s = recorded?.get(date);
+      if (s) {
+        last = s.balance;
+        return { balance: s.balance, kind: "recorded", id: s.id };
+      }
+      const i = computed.dates.indexOf(date);
+      if (i >= 0) {
+        return { balance: computed.balances.get(account.id)?.[i] ?? 0, kind: "computed" };
+      }
+      return last === undefined ? null : { balance: last, kind: "carried" };
+    });
+    return [{ account, cells }];
+  });
+  return { dates, rows };
+}
