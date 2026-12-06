@@ -4,8 +4,12 @@ import { secureHeaders } from "hono/secure-headers";
 import { deleteBalance, recordBalances, showBalances } from "./handlers/balances.tsx";
 import { showDashboard } from "./handlers/dashboard.tsx";
 import { exportAssets, exportTransactions } from "./handlers/exports.ts";
-import { createMaster, renameMaster, setMasterDisabled, showMasters } from "./handlers/masters.tsx";
-import { showReports } from "./handlers/reports.tsx";
+import {
+  createMaster,
+  renameMaster,
+  setMasterDisabled,
+  showSettings,
+} from "./handlers/settings.tsx";
 import {
   createTransaction,
   deleteTransaction,
@@ -33,7 +37,7 @@ app.use(
 app.use(csrf());
 app.use(auth);
 
-// ダッシュボード
+// ダッシュボード (?year= で年ごとの収支)
 app.get("/", showDashboard);
 
 // 取引 (収入・支出・振替を同じフォームで記録する)
@@ -49,18 +53,16 @@ app.get("/balances", showBalances);
 app.post("/balances", recordBalances);
 app.post("/balances/:id/delete", deleteBalance);
 
-// レポート
-app.get("/reports", showReports);
+// 設定 (口座・カテゴリ)
+app.get("/settings", showSettings);
 
 // 口座
-app.get("/accounts", (c) => showMasters(c, "accounts"));
 app.post("/accounts", (c) => createMaster(c, "accounts"));
 app.post("/accounts/:id", (c) => renameMaster(c, "accounts"));
 app.post("/accounts/:id/disable", (c) => setMasterDisabled(c, "accounts", true));
 app.post("/accounts/:id/enable", (c) => setMasterDisabled(c, "accounts", false));
 
 // カテゴリ
-app.get("/categories", (c) => showMasters(c, "categories"));
 app.post("/categories", (c) => createMaster(c, "categories"));
 app.post("/categories/:id", (c) => renameMaster(c, "categories"));
 app.post("/categories/:id/disable", (c) => setMasterDisabled(c, "categories", true));

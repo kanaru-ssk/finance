@@ -51,7 +51,7 @@ export function TransactionFormPage({
       <section class={ui.card}>
         {switchable && activeAccounts === 0 ? (
           <p>
-            先に<a href="/accounts">口座</a>を登録してください。
+            先に<a href="/settings#accounts">口座</a>を登録してください。
           </p>
         ) : (
           <>
@@ -79,13 +79,13 @@ export function TransactionFormPage({
               )}
               {switchable && activeCategories === 0 && (
                 <p class={`${styles.note} ${flowOnly ?? ""}`}>
-                  収入・支出を記録するには、先に<a href="/categories">カテゴリ</a>
+                  収入・支出を記録するには、先に<a href="/settings#categories">カテゴリ</a>
                   を登録してください。
                 </p>
               )}
               {switchable && activeAccounts < 2 && (
                 <p class={`${styles.note} ${transferOnly ?? ""}`}>
-                  振替には<a href="/accounts">口座</a>が2つ以上必要です。
+                  振替には<a href="/settings#accounts">口座</a>が2つ以上必要です。
                 </p>
               )}
               <Input

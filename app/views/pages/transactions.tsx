@@ -32,23 +32,15 @@ export function TransactionsPage({
   accountId,
   categoryId,
 }: Props) {
-  const flows = rows.filter((r) => r.category_id !== null);
-  const income = flows.filter((r) => r.amount > 0).reduce((s, r) => s + r.amount, 0);
-  const expense = flows.filter((r) => r.amount < 0).reduce((s, r) => s + r.amount, 0);
   const filters = { account_id: accountId, category_id: categoryId };
 
   return (
     <Layout title="取引" path="/transactions">
       <div class={ui.spread}>
         <h1>取引</h1>
-        <div class={ui.actions}>
-          <a class={`${ui.button} ${ui.primary}`} href="/transactions/new">
-            取引を記録
-          </a>
-          <a class={ui.button} href="/export/transactions.csv">
-            CSV ダウンロード
-          </a>
-        </div>
+        <a class={`${ui.button} ${ui.primary}`} href="/transactions/new">
+          取引を記録
+        </a>
       </div>
 
       <section class={ui.card}>
@@ -79,30 +71,6 @@ export function TransactionsPage({
             <button type="submit">絞り込み</button>
           </form>
         </div>
-        <div class={ui.stats}>
-          <div>
-            <div class={ui.statLabel}>収入</div>
-            <div class={ui.statValue}>
-              <Amount value={income} />
-            </div>
-          </div>
-          <div>
-            <div class={ui.statLabel}>支出</div>
-            <div class={ui.statValue}>
-              <Amount value={-expense} />
-            </div>
-          </div>
-          <div>
-            <div class={ui.statLabel}>収支</div>
-            <div class={ui.statValue}>
-              <Amount value={income + expense} sign />
-            </div>
-          </div>
-        </div>
-        <p class={`${ui.muted} ${ui.small}`}>収入・支出には振替を含みません。</p>
-      </section>
-
-      <section class={ui.card}>
         {rows.length === 0 ? (
           <p class={ui.muted}>この月の取引はありません。</p>
         ) : (
