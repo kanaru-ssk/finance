@@ -1,5 +1,5 @@
 import { bindings, defineConfig } from "cf/config";
-import * as entrypoint from "./app/index.ts" with { type: "cf-worker" };
+import * as entrypoint from "./app/index.tsx" with { type: "cf-worker" };
 import pkg from "./package.json" with { type: "json" };
 
 export default defineConfig({

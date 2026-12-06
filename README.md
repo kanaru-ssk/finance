@@ -31,9 +31,8 @@ UI は Hono の JSX を SSR するだけで、クライアントで動く JavaSc
 
 ```
 app/
-├── index.ts          # ルーティングとミドルウェア
+├── index.tsx         # ミドルウェアと全エンドポイントの一覧
 ├── middleware/       # 認証 (Cloudflare Access)
-├── routes/           # リクエストの処理
 ├── schemas/          # zod スキーマ (フォームの検証)
 ├── repositories/     # D1 へのクエリ
 ├── services/         # 複数のリポジトリを組み合わせた計算 (資産推移)
@@ -41,7 +40,7 @@ app/
 └── views/
     ├── layout.tsx
     ├── components/   # フォーム部品・SVG のグラフなど
-    └── pages/        # ページ
+    └── pages/        # ページ (データの読み込みを含む) と、フォームの POST・CSV の処理
 public/
 └── style.css         # Workers Assets から /style.css として配信する CSS
 ```

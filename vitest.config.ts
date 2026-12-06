@@ -13,7 +13,7 @@ export default defineConfig(async () => {
     plugins: [
       cloudflareTest({
         config: true,
-        main: "./app/index.ts",
+        main: "./app/index.tsx",
         remoteBindings: false,
         miniflare: {
           d1Databases: { SCHEMA_DB: "schema" },

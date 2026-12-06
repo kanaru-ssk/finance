@@ -1,20 +1,29 @@
-import type { MonthlyFlow } from "../../repositories/reports.ts";
-import type { TransactionRow } from "../../repositories/transactions.ts";
-import type { AssetTrend } from "../../services/asset-trend.ts";
+import { addMonths, monthEnd, monthRange, today as todayJst, toMonth } from "../../lib/date.ts";
+import { monthlyFlows } from "../../repositories/reports.ts";
+import { listTransactions } from "../../repositories/transactions.ts";
+import { assetTrend } from "../../services/asset-trend.ts";
+import type { AppContext } from "../../types.ts";
 import { Amount } from "../components/amount.tsx";
 import { AssetTrendSection, FlowSection } from "../components/trend.tsx";
 import { Layout } from "../layout.tsx";
 import { TransactionTable } from "./transactions.tsx";
 
-type Props = {
-  today: string;
-  trend: AssetTrend;
-  flows: MonthlyFlow[];
-  thisMonth: MonthlyFlow;
-  recent: TransactionRow[];
-};
+export async function DashboardPage({ c }: { c: AppContext }) {
+  const userId = c.var.user.id;
+  const today = todayJst();
+  const month = toMonth(today);
+  const from = addMonths(month, -11);
+  const [trend, monthly, recent] = await Promise.all([
+    assetTrend(c.env.DB, userId, today),
+    monthlyFlows(c.env.DB, userId, `${from}-01`, monthEnd(month)),
+    listTransactions(c.env.DB, userId, { from: "0000-01-01", to: "9999-12-31", limit: 10 }),
+  ]);
+  const byMonth = new Map(monthly.map((f) => [f.month, f]));
+  const flows = monthRange(from, month).map(
+    (m) => byMonth.get(m) ?? { month: m, income: 0, expense: 0 },
+  );
+  const thisMonth = flows.at(-1)!;
 
-export function DashboardPage({ today, trend, flows, thisMonth, recent }: Props) {
   const latest = trend.points.at(-1);
   const previous = trend.points.at(-2);
   const netWorth = latest?.total ?? 0;
