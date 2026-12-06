@@ -46,3 +46,50 @@ export function balancesAt(
   }
   return result;
 }
+
+export type SnapshotCell = {
+  balance: number;
+  /** その日の記録の ID。記録がなく直前の記録を引き継いだセルは undefined */
+  id?: number;
+};
+
+export type SnapshotHistory<A> = {
+  /** 記録のある日付 (新しい順) */
+  dates: string[];
+  /** 記録のある口座ごとに、dates と同じ順のセル。最初の記録より前は null */
+  rows: { account: A; cells: (SnapshotCell | null)[] }[];
+};
+
+/**
+ * 残高の記録を口座 × 日付の表にする。記録のない日付は、その口座の直前の記録の残高を引き継ぐ
+ *
+ * @param accounts 行の順に並べた口座 (記録のない口座は行にしない)
+ */
+export function snapshotHistory<A extends { id: number }>(
+  accounts: A[],
+  snapshots: (Snapshot & { id: number })[],
+): SnapshotHistory<A> {
+  const ascending = [...new Set(snapshots.map((s) => s.date))].toSorted();
+  const byAccount = new Map<number, Map<string, Snapshot & { id: number }>>();
+  for (const s of snapshots) {
+    const map = byAccount.get(s.account_id) ?? new Map();
+    map.set(s.date, s);
+    byAccount.set(s.account_id, map);
+  }
+
+  const rows = accounts.flatMap((account) => {
+    const recorded = byAccount.get(account.id);
+    if (!recorded) return [];
+    let last: SnapshotCell | null = null;
+    const cells = ascending.map((date) => {
+      const s = recorded.get(date);
+      if (s) {
+        last = { balance: s.balance };
+        return { balance: s.balance, id: s.id };
+      }
+      return last;
+    });
+    return [{ account, cells: cells.toReversed() }];
+  });
+  return { dates: ascending.toReversed(), rows };
+}

@@ -75,11 +75,19 @@ export function Select({ label, name, options, value, error, placeholder, requir
   );
 }
 
-/** JavaScript を使わずに確認を挟む削除ボタン */
-export function DeleteButton({ action, children }: { action: string; children?: Child }) {
+/** JavaScript を使わずに確認を挟む削除ボタン。label は開く前の表示 (読み上げは「削除」) */
+export function DeleteButton({
+  action,
+  label,
+  children,
+}: {
+  action: string;
+  label?: string;
+  children?: Child;
+}) {
   return (
     <details class={styles.confirm}>
-      <summary>削除</summary>
+      <summary aria-label={label ? "削除" : undefined}>{label ?? "削除"}</summary>
       <form method="post" action={action}>
         <span class={ui.small}>{children ?? "削除しますか？"}</span>
         <button type="submit" class={styles.danger}>

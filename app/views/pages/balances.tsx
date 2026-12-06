@@ -1,27 +1,20 @@
-import type { SnapshotRow } from "../../repositories/balance-snapshots.ts";
+import type { SnapshotHistory } from "../../lib/balance.ts";
 import type { Master } from "../../repositories/masters.ts";
 import { Amount } from "../components/amount.tsx";
-import {
-  DeleteButton,
-  FieldError,
-  FormAlert,
-  type FormState,
-  Input,
-  Select,
-} from "../components/form.tsx";
+import { DeleteButton, FieldError, FormAlert, type FormState, Input } from "../components/form.tsx";
 import { Layout } from "../layout.tsx";
 import ui from "../components/ui.module.css";
+import styles from "./balances.module.css";
 
 type Props = {
   today: string;
   accounts: Master[];
   balances: Map<number, number>;
-  snapshots: SnapshotRow[];
-  accountId?: number;
+  history: SnapshotHistory<Master>;
   form?: FormState;
 };
 
-export function BalancesPage({ today, accounts, balances, snapshots, accountId, form }: Props) {
+export function BalancesPage({ today, accounts, balances, history, form }: Props) {
   const active = accounts.filter((a) => !a.disabled_at);
   const values = form?.values ?? {};
   const errors = form?.errors ?? {};
@@ -78,46 +71,45 @@ export function BalancesPage({ today, accounts, balances, snapshots, accountId, 
       </section>
 
       <section class={ui.card}>
-        <div class={ui.spread}>
-          <h2>残高の記録</h2>
-          <form method="get" action="/balances" class={ui.row}>
-            <Select
-              label="口座"
-              name="account_id"
-              options={accounts}
-              value={accountId}
-              placeholder="すべて"
-            />
-            <button type="submit">絞り込み</button>
-          </form>
-        </div>
-        {snapshots.length === 0 ? (
+        <h2>残高の記録</h2>
+        {history.dates.length === 0 ? (
           <p class={ui.muted}>記録はありません。</p>
         ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>日付</th>
-                <th>口座</th>
-                <th class={ui.num}>残高</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {snapshots.map((s) => (
+          <>
+            <p class={`${ui.muted} ${ui.small}`}>
+              薄い表示は、その日の記録がなく直前の記録の残高を引き継いだものです。
+            </p>
+            <table class={styles.history}>
+              <thead>
                 <tr>
-                  <td>{s.date}</td>
-                  <td>{s.account_name}</td>
-                  <td class={ui.num}>
-                    <Amount value={s.balance} sign />
-                  </td>
-                  <td>
-                    <DeleteButton action={`/balances/${s.id}/delete`} />
-                  </td>
+                  <th>口座</th>
+                  {history.dates.map((d) => (
+                    <th class={ui.num}>{d}</th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {history.rows.map(({ account, cells }) => (
+                  <tr class={account.disabled_at ? ui.disabled : undefined}>
+                    <th scope="row">
+                      {account.name}
+                      {account.disabled_at && <span class={ui.badge}>無効</span>}
+                    </th>
+                    {cells.map((cell, col) => (
+                      <td
+                        class={`${ui.num} ${cell && cell.id === undefined ? styles.carried : ""}`}
+                      >
+                        {cell && <Amount value={cell.balance} sign />}
+                        {cell?.id !== undefined && (
+                          <DeleteButton action={`/balances/${cell.id}/delete`} label="×" />
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
         )}
       </section>
     </Layout>

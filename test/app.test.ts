@@ -297,6 +297,13 @@ describe("残高と CSV", () => {
     expect((await other.text()).replace(/^﻿/, "").split("\r\n").filter(Boolean)).toHaveLength(1);
   });
 
+  it("残高の記録を口座 × 日付の表で表示する", async () => {
+    const html = await (await request("/balances")).text();
+    expect(html).toContain("<th class=");
+    expect(html).toContain("2026-01-31");
+    expect(html).toContain("¥120,000");
+  });
+
   it("残高の記録を削除できる", async () => {
     const id = (await env.DB.prepare("SELECT id FROM balance_snapshots LIMIT 1").first<{
       id: number;

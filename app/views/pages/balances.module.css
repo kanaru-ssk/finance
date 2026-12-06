@@ -1,0 +1,19 @@
+/* 口座の列は横にスクロールしても見えるようにする */
+.history tbody th,
+.history thead th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+}
+.history tbody th {
+  font-weight: normal;
+  color: var(--text);
+  font-size: 1rem;
+}
+.history td details {
+  margin-left: 6px;
+}
+/* 記録がなく、直前の記録を引き継いだ残高 */
+.carried {
+  opacity: 0.45;
+}

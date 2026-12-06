@@ -1,22 +1,12 @@
 import type { DailyTotal, Snapshot } from "../lib/balance.ts";
 import type { SnapshotInput } from "../schemas/balance-snapshot.ts";
 
-export type SnapshotRow = Snapshot & { id: number; account_name: string };
+export type SnapshotRow = Snapshot & { id: number };
 
-export async function listSnapshots(
-  db: D1Database,
-  userId: number,
-  accountId?: number,
-): Promise<SnapshotRow[]> {
+export async function listSnapshots(db: D1Database, userId: number): Promise<SnapshotRow[]> {
   const { results } = await db
-    .prepare(
-      `SELECT s.id, s.account_id, a.name AS account_name, s.date, s.balance
-       FROM balance_snapshots s
-       JOIN accounts a ON a.id = s.account_id
-       WHERE s.user_id = ?1 AND (?2 IS NULL OR s.account_id = ?2)
-       ORDER BY s.date DESC, s.account_id`,
-    )
-    .bind(userId, accountId ?? null)
+    .prepare("SELECT id, account_id, date, balance FROM balance_snapshots WHERE user_id = ?")
+    .bind(userId)
     .all<SnapshotRow>();
   return results;
 }

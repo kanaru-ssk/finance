@@ -1,3 +1,4 @@
+import { snapshotHistory } from "../lib/balance.ts";
 import { today } from "../lib/date.ts";
 import { type FieldErrors, parseForm, parseOrUndefined } from "../lib/validation.ts";
 import {
@@ -12,19 +13,18 @@ import type { AppContext } from "../types.ts";
 import type { FormState } from "../views/components/form.tsx";
 import { BalancesPage } from "../views/pages/balances.tsx";
 
-async function render(c: AppContext, accountId?: number, form?: FormState) {
+async function render(c: AppContext, form?: FormState) {
   const date = today();
   const [{ accounts, balances }, snapshots] = await Promise.all([
     balancesOn(c.env.DB, c.var.user.id, date),
-    listSnapshots(c.env.DB, c.var.user.id, accountId),
+    listSnapshots(c.env.DB, c.var.user.id),
   ]);
   return (
     <BalancesPage
       today={date}
       accounts={accounts}
       balances={balances}
-      snapshots={snapshots}
-      accountId={accountId}
+      history={snapshotHistory(accounts, snapshots)}
       form={form}
     />
   );
@@ -32,8 +32,7 @@ async function render(c: AppContext, accountId?: number, form?: FormState) {
 
 /** GET /balances */
 export async function showBalances(c: AppContext) {
-  const accountId = parseOrUndefined(idSchema, c.req.query("account_id"));
-  return c.html(await render(c, accountId));
+  return c.html(await render(c));
 }
 
 /** POST /balances */
@@ -41,7 +40,7 @@ export async function recordBalances(c: AppContext) {
   const userId = c.var.user.id;
   const form = await parseForm(c.req.raw, snapshotFormSchema);
   if (!form.success) {
-    return c.html(await render(c, undefined, form), 422);
+    return c.html(await render(c, form), 422);
   }
   // 自分の有効な口座だけ記録できる
   const { accounts } = await balancesOn(c.env.DB, userId, form.data.date);
@@ -52,7 +51,7 @@ export async function recordBalances(c: AppContext) {
   }
   if (Object.keys(errors).length > 0) {
     errors._form = "記録できない口座が含まれています";
-    return c.html(await render(c, undefined, { values: form.values, errors }), 422);
+    return c.html(await render(c, { values: form.values, errors }), 422);
   }
   await upsertSnapshots(c.env.DB, userId, form.data);
   return c.redirect("/balances", 303);

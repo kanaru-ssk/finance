@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balancesAt } from "../app/lib/balance.ts";
+import { balancesAt, snapshotHistory } from "../app/lib/balance.ts";
 import { toCsv } from "../app/lib/csv.ts";
 import { addMonths, monthEnd, monthRange, today } from "../app/lib/date.ts";
 import { snapshotFormSchema } from "../app/schemas/balance-snapshot.ts";
@@ -37,6 +37,29 @@ describe("balancesAt", () => {
 
   it("取引もスナップショットも無い口座は 0", () => {
     expect(balancesAt([1, 2], [], [], dates).get(2)).toEqual([0, 0, 0]);
+  });
+});
+
+describe("snapshotHistory", () => {
+  it("口座 × 日付 (新しい順) の表にし、記録のない日付は直前の記録を引き継ぐ", () => {
+    const accounts = [{ id: 1 }, { id: 2 }, { id: 3 }];
+    const result = snapshotHistory(accounts, [
+      { id: 10, account_id: 1, date: "2026-01-31", balance: 100 },
+      { id: 11, account_id: 2, date: "2026-02-28", balance: -50 },
+      { id: 12, account_id: 1, date: "2026-03-31", balance: 300 },
+    ]);
+    expect(result.dates).toEqual(["2026-03-31", "2026-02-28", "2026-01-31"]);
+    expect(result.rows).toEqual([
+      {
+        account: { id: 1 },
+        cells: [{ balance: 300, id: 12 }, { balance: 100 }, { balance: 100, id: 10 }],
+      },
+      { account: { id: 2 }, cells: [{ balance: -50 }, { balance: -50, id: 11 }, null] },
+    ]);
+  });
+
+  it("記録がなければ空", () => {
+    expect(snapshotHistory([{ id: 1 }], [])).toEqual({ dates: [], rows: [] });
   });
 });
 
