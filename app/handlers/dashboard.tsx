@@ -1,14 +1,12 @@
-import { Hono } from "hono";
 import { addMonths, monthEnd, monthRange, today as todayJst, toMonth } from "../lib/date.ts";
 import { monthlyFlows } from "../repositories/reports.ts";
 import { listTransactions } from "../repositories/transactions.ts";
 import { assetTrend } from "../services/asset-trend.ts";
-import type { AppEnv } from "../types.ts";
+import type { AppContext } from "../types.ts";
 import { DashboardPage } from "../views/pages/dashboard.tsx";
 
-export const dashboardRoutes = new Hono<AppEnv>();
-
-dashboardRoutes.get("/", async (c) => {
+/** GET / */
+export async function showDashboard(c: AppContext) {
   const userId = c.var.user.id;
   const today = todayJst();
   const month = toMonth(today);
@@ -31,4 +29,4 @@ dashboardRoutes.get("/", async (c) => {
       recent={recent}
     />,
   );
-});
+}
