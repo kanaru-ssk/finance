@@ -1,34 +1,24 @@
-import { monthRange, today } from "../../lib/date.ts";
-import { parseOrUndefined } from "../../lib/validation.ts";
-import { categoryMonthly, monthlyFlows } from "../../repositories/reports.ts";
-import { yearSchema } from "../../schemas/common.ts";
-import { assetTrend } from "../../services/asset-trend.ts";
-import type { AppContext } from "../../types.ts";
+import type { CategoryMonthly, MonthlyFlow } from "../../repositories/reports.ts";
+import type { AssetTrend } from "../../services/asset-trend.ts";
 import { Amount } from "../components/amount.tsx";
 import { AssetTrendSection, FlowSection } from "../components/trend.tsx";
 import { Layout } from "../layout.tsx";
 
-export async function ReportsPage({ c }: { c: AppContext }) {
-  const userId = c.var.user.id;
-  const year = parseOrUndefined(yearSchema, c.req.query("year")) ?? Number(today().slice(0, 4));
-  const from = `${year}-01-01`;
-  const to = `${year}-12-31`;
-  const months = monthRange(`${year}-01`, `${year}-12`);
-  const [flows, categories, trend] = await Promise.all([
-    monthlyFlows(c.env.DB, userId, from, to),
-    categoryMonthly(c.env.DB, userId, from, to),
-    assetTrend(c.env.DB, userId),
-  ]);
+type Props = {
+  year: number;
+  months: string[];
+  flows: MonthlyFlow[];
+  categories: CategoryMonthly[];
+  trend: AssetTrend;
+};
 
+export function ReportsPage({ year, months, flows, categories, trend }: Props) {
   // カテゴリ × 月の表
   const byCategory = new Map<number, { name: string; amounts: Map<string, number> }>();
-  for (const cat of categories) {
-    const entry = byCategory.get(cat.category_id) ?? {
-      name: cat.category_name,
-      amounts: new Map(),
-    };
-    entry.amounts.set(cat.month, cat.amount);
-    byCategory.set(cat.category_id, entry);
+  for (const c of categories) {
+    const entry = byCategory.get(c.category_id) ?? { name: c.category_name, amounts: new Map() };
+    entry.amounts.set(c.month, c.amount);
+    byCategory.set(c.category_id, entry);
   }
   const rows = [...byCategory.values()].map((r) => ({
     ...r,

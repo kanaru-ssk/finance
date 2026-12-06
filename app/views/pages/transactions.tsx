@@ -1,36 +1,18 @@
-import { addMonths, monthEnd, today, toMonth } from "../../lib/date.ts";
-import { parseOrUndefined } from "../../lib/validation.ts";
-import { listMasters } from "../../repositories/masters.ts";
-import {
-  type TransactionRow,
-  deleteTransaction as deleteTransactionRow,
-  findTransaction,
-  listTransactions,
-} from "../../repositories/transactions.ts";
-import { idSchema, monthSchema } from "../../schemas/common.ts";
-import type { AppContext } from "../../types.ts";
+import { addMonths } from "../../lib/date.ts";
+import type { Master } from "../../repositories/masters.ts";
+import type { TransactionRow } from "../../repositories/transactions.ts";
 import { Amount } from "../components/amount.tsx";
 import { DeleteButton, Select } from "../components/form.tsx";
 import { Layout } from "../layout.tsx";
 
-export async function loadMasters(c: AppContext) {
-  const [accounts, categories] = await Promise.all([
-    listMasters(c.env.DB, "accounts", c.var.user.id),
-    listMasters(c.env.DB, "categories", c.var.user.id),
-  ]);
-  return { accounts, categories };
-}
-
-/** パスの :id の取引が自分のものなら返す */
-export async function findOwnedTransaction(c: AppContext) {
-  const id = parseOrUndefined(idSchema, c.req.param("id"));
-  return id === undefined ? null : findTransaction(c.env.DB, c.var.user.id, id);
-}
-
-/** その日付の月の取引一覧 */
-export function listUrl(date: string): string {
-  return `/transactions?month=${toMonth(date)}`;
-}
+type Props = {
+  month: string;
+  rows: TransactionRow[];
+  accounts: Master[];
+  categories: Master[];
+  accountId?: number;
+  categoryId?: number;
+};
 
 function query(params: Record<string, string | number | undefined>): string {
   const q = new URLSearchParams();
@@ -40,19 +22,14 @@ function query(params: Record<string, string | number | undefined>): string {
   return `?${q.toString()}`;
 }
 
-export async function TransactionsPage({ c }: { c: AppContext }) {
-  const month = parseOrUndefined(monthSchema, c.req.query("month")) ?? toMonth(today());
-  const accountId = parseOrUndefined(idSchema, c.req.query("account_id"));
-  const categoryId = parseOrUndefined(idSchema, c.req.query("category_id"));
-  const [{ accounts, categories }, rows] = await Promise.all([
-    loadMasters(c),
-    listTransactions(c.env.DB, c.var.user.id, {
-      from: `${month}-01`,
-      to: monthEnd(month),
-      accountId,
-      categoryId,
-    }),
-  ]);
+export function TransactionsPage({
+  month,
+  rows,
+  accounts,
+  categories,
+  accountId,
+  categoryId,
+}: Props) {
   const flows = rows.filter((r) => r.category_id !== null);
   const income = flows.filter((r) => r.amount > 0).reduce((s, r) => s + r.amount, 0);
   const expense = flows.filter((r) => r.amount < 0).reduce((s, r) => s + r.amount, 0);
@@ -185,12 +162,4 @@ export function TransactionTable({
       </tbody>
     </table>
   );
-}
-
-/** 取引の削除 (POST /transactions/:id/delete)。振替は両側を削除する */
-export async function deleteTransaction(c: AppContext) {
-  const row = await findOwnedTransaction(c);
-  if (!row) return c.notFound();
-  await deleteTransactionRow(c.env.DB, c.var.user.id, row);
-  return c.redirect(listUrl(row.date), 303);
 }

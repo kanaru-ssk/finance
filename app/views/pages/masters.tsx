@@ -1,11 +1,4 @@
-import { today } from "../../lib/date.ts";
-import { parseForm, parseOrUndefined } from "../../lib/validation.ts";
-import * as masters from "../../repositories/masters.ts";
-import type { MasterTable } from "../../repositories/masters.ts";
-import { idSchema } from "../../schemas/common.ts";
-import { nameFormSchema } from "../../schemas/master.ts";
-import { balancesOn } from "../../services/asset-trend.ts";
-import type { AppContext } from "../../types.ts";
+import type { Master, MasterTable } from "../../repositories/masters.ts";
 import { Amount } from "../components/amount.tsx";
 import { FieldError, FormAlert, type FormState, Input } from "../components/form.tsx";
 import { Layout } from "../layout.tsx";
@@ -22,28 +15,16 @@ const DESCRIPTIONS: Record<MasterTable, string> = {
     "収入・支出の分類。収入か支出かは取引ごとに選びます。無効にしても過去の取引・集計には残ります。",
 };
 
-const DUPLICATE = "同じ名前がすでに登録されています";
-
 type Props = {
-  c: AppContext;
   table: MasterTable;
+  items: Master[];
+  /** 口座の現在残高 */
+  balances?: Map<number, number>;
   create?: FormState;
   edit?: { id: number } & FormState;
 };
 
-/** 口座は現在の残高も表示する */
-async function loadItems(c: AppContext, table: MasterTable) {
-  const userId = c.var.user.id;
-  if (table === "accounts") {
-    const { accounts, balances } = await balancesOn(c.env.DB, userId, today());
-    return { items: accounts, balances };
-  }
-  return { items: await masters.listMasters(c.env.DB, table, userId), balances: undefined };
-}
-
-/** 口座 (/accounts) とカテゴリ (/categories) の一覧 */
-export async function MastersPage({ c, table, create, edit }: Props) {
-  const { items, balances } = await loadItems(c, table);
+export function MastersPage({ table, items, balances, create, edit }: Props) {
   const label = MASTER_LABELS[table];
   return (
     <Layout title={label} path={`/${table}`}>
@@ -132,51 +113,4 @@ export async function MastersPage({ c, table, create, edit }: Props) {
       </section>
     </Layout>
   );
-}
-
-/** 自分の口座・カテゴリの ID をパスから取り出す。見つからなければ undefined */
-async function findOwnedId(c: AppContext, table: MasterTable) {
-  const id = parseOrUndefined(idSchema, c.req.param("id"));
-  if (id === undefined) return undefined;
-  return (await masters.findMaster(c.env.DB, table, c.var.user.id, id)) ? id : undefined;
-}
-
-/** 追加 (POST /accounts, /categories) */
-export async function createMaster(c: AppContext, table: MasterTable) {
-  const userId = c.var.user.id;
-  const form = await parseForm(c.req.raw, nameFormSchema);
-  if (!form.success) {
-    return c.html(<MastersPage c={c} table={table} create={form} />, 422);
-  }
-  if (await masters.existsMasterName(c.env.DB, table, userId, form.data.name)) {
-    const create = { values: { name: form.data.name }, errors: { name: DUPLICATE } };
-    return c.html(<MastersPage c={c} table={table} create={create} />, 422);
-  }
-  await masters.createMaster(c.env.DB, table, userId, form.data.name);
-  return c.redirect(`/${table}`, 303);
-}
-
-/** 名前の変更 (POST /accounts/:id, /categories/:id) */
-export async function renameMaster(c: AppContext, table: MasterTable) {
-  const userId = c.var.user.id;
-  const id = await findOwnedId(c, table);
-  if (id === undefined) return c.notFound();
-  const form = await parseForm(c.req.raw, nameFormSchema);
-  if (!form.success) {
-    return c.html(<MastersPage c={c} table={table} edit={{ id, ...form }} />, 422);
-  }
-  if (await masters.existsMasterName(c.env.DB, table, userId, form.data.name, id)) {
-    const edit = { id, values: { name: form.data.name }, errors: { name: DUPLICATE } };
-    return c.html(<MastersPage c={c} table={table} edit={edit} />, 422);
-  }
-  await masters.renameMaster(c.env.DB, table, userId, id, form.data.name);
-  return c.redirect(`/${table}`, 303);
-}
-
-/** 無効化・再有効化 (POST /accounts/:id/disable, /accounts/:id/enable など) */
-export async function setMasterDisabled(c: AppContext, table: MasterTable, disabled: boolean) {
-  const id = await findOwnedId(c, table);
-  if (id === undefined) return c.notFound();
-  await masters.setMasterDisabled(c.env.DB, table, c.var.user.id, id, disabled);
-  return c.redirect(`/${table}`, 303);
 }

@@ -1,6 +1,6 @@
 import { createExecutionContext } from "cloudflare:test";
 import { env } from "cloudflare:workers";
-import app from "../app/index.tsx";
+import app from "../app/index.ts";
 
 type Options = {
   /** 省略すると alice@example.com、null なら Access を通過していない */
