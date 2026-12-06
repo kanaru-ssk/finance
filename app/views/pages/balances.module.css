@@ -1,0 +1,48 @@
+/*
+ * 日付は左から古い順。direction: rtl のスクロール領域は右端から表示されるので、
+ * JavaScript なしで最新の日付が最初に見える
+ */
+.scroll {
+  overflow-x: auto;
+  direction: rtl;
+}
+.history {
+  direction: ltr;
+}
+.legend {
+  margin: 0 0 12px;
+}
+/* 口座の列は横にスクロールしても見えるようにする */
+.history tbody th,
+.history thead th:first-child {
+  position: sticky;
+  left: 0;
+  /* 薄い表示のセル (opacity) より前面に出す */
+  z-index: 1;
+  background: var(--surface);
+}
+.history tbody th {
+  font-weight: normal;
+  color: var(--text);
+  font-size: 1rem;
+}
+/* 金額全体を押せるようにし、下線は付けない */
+.cellLink {
+  color: inherit;
+  text-decoration: none;
+}
+.cellLink:hover {
+  text-decoration: underline;
+}
+/* 記録がなく、直前の記録を引き継いだ残高 */
+.carried {
+  opacity: 0.45;
+}
+/* 記録がなく、記録と取引から計算した残高 (今日・昨日) */
+.computed {
+  font-style: italic;
+}
+/* 最初の記録より前 */
+.empty {
+  color: var(--text-2);
+}
