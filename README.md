@@ -40,11 +40,12 @@ app/
 ├── lib/              # 日付・金額・CSV・残高計算などの純粋な関数
 └── views/
     ├── layout.tsx
+    ├── global.css    # デザイントークンと要素のスタイル
     ├── components/   # フォーム部品・SVG のグラフなど
     └── pages/        # ページ (props を受け取って表示するだけ)
-public/
-└── style.css         # Workers Assets から /style.css として配信する CSS
 ```
+
+スタイルは CSS Modules で、コンポーネントと同じ場所に `*.module.css` として置く。複数の場所で使うクラスは `components/ui.module.css` にまとめる。CSS は `?inline` で文字列として読み込み、`layout.tsx` が全ページの `<style>` に埋め込む。
 
 ## database
 

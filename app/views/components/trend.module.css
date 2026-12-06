@@ -1,0 +1,6 @@
+.tableView summary {
+  cursor: pointer;
+  color: var(--text-2);
+  font-size: 0.85rem;
+  margin-top: 8px;
+}

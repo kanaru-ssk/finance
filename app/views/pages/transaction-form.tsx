@@ -1,6 +1,8 @@
 import type { Master } from "../../repositories/masters.ts";
 import { FieldError, FormAlert, type FormState, Input, Select } from "../components/form.tsx";
 import { Layout } from "../layout.tsx";
+import ui from "../components/ui.module.css";
+import styles from "./transaction-form.module.css";
 
 type Props = FormState & {
   action: string;
@@ -22,7 +24,7 @@ export function TransactionFormPage({
   return (
     <Layout title={title} path="/transactions">
       <h1>{title}</h1>
-      <section class="card">
+      <section class={ui.card}>
         {accounts.length === 0 || categories.length === 0 ? (
           <p>
             先に<a href="/accounts">口座</a>と<a href="/categories">カテゴリ</a>を登録してください。
@@ -30,13 +32,13 @@ export function TransactionFormPage({
         ) : (
           <>
             <FormAlert errors={errors} />
-            <form method="post" action={action} class="stacked">
+            <form method="post" action={action} class={ui.stacked}>
               <fieldset>
-                <label class="inline">
+                <label class={styles.inline}>
                   <input type="radio" name="kind" value="expense" checked={kind === "expense"} />
                   支出
                 </label>
-                <label class="inline">
+                <label class={styles.inline}>
                   <input type="radio" name="kind" value="income" checked={kind === "income"} />
                   収入
                 </label>
@@ -83,8 +85,8 @@ export function TransactionFormPage({
                 error={errors.memo}
                 maxlength={200}
               />
-              <div class="actions">
-                <button type="submit" class="primary">
+              <div class={ui.actions}>
+                <button type="submit" class={ui.primary}>
                   保存
                 </button>
                 <a href="/transactions">キャンセル</a>
@@ -110,8 +112,8 @@ export function TransferFormPage({
   return (
     <Layout title={title} path="/transactions">
       <h1>{title}</h1>
-      <section class="card">
-        <p class="muted small">
+      <section class={ui.card}>
+        <p class={`${ui.muted} ${ui.small}`}>
           口座間の資金移動
           (引き出し・カードの引き落とし・投資口座への入金など)。収支には含まれません。
         </p>
@@ -122,7 +124,7 @@ export function TransferFormPage({
         ) : (
           <>
             <FormAlert errors={errors} />
-            <form method="post" action={action} class="stacked">
+            <form method="post" action={action} class={ui.stacked}>
               <Input
                 label="日付"
                 name="date"
@@ -164,8 +166,8 @@ export function TransferFormPage({
                 error={errors.memo}
                 maxlength={200}
               />
-              <div class="actions">
-                <button type="submit" class="primary">
+              <div class={ui.actions}>
+                <button type="submit" class={ui.primary}>
                   保存
                 </button>
                 <a href="/transactions">キャンセル</a>

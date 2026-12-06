@@ -1,5 +1,8 @@
 import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
+import uiCss from "./components/ui.module.css?inline";
+import globalCss from "./global.css?inline";
+import styles from "./layout.module.css";
 
 const NAV = [
   { href: "/", label: "ダッシュボード" },
@@ -9,6 +12,24 @@ const NAV = [
   { href: "/accounts", label: "口座" },
   { href: "/categories", label: "カテゴリ" },
 ] as const;
+
+/**
+ * CSS はすべて <style> に埋め込む。?inline で読み込んだ CSS Modules も、
+ * クラス名は通常の import と同じになる。global.css → ui.module.css → 他の順に並べる
+ */
+const CSS = [
+  globalCss,
+  uiCss,
+  ...Object.entries(
+    import.meta.glob<string>("./**/*.module.css", {
+      query: "?inline",
+      import: "default",
+      eager: true,
+    }),
+  )
+    .filter(([path]) => path !== "./components/ui.module.css")
+    .map(([, css]) => css),
+].join("");
 
 type Props = { title: string; path: string; children: Child };
 
@@ -24,15 +45,15 @@ export function Layout({ title, path, children }: Props) {
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <title>{`${title} | finance`}</title>
-          <link rel="stylesheet" href="/style.css" />
+          <style>{raw(CSS)}</style>
         </head>
         <body>
-          <header class="site">
-            <div class="inner">
-              <a class="brand" href="/">
+          <header class={styles.header}>
+            <div class={styles.inner}>
+              <a class={styles.brand} href="/">
                 finance
               </a>
-              <nav>
+              <nav class={styles.nav}>
                 {NAV.map((n) => (
                   <a href={n.href} aria-current={n === current ? "page" : undefined}>
                     {n.label}
@@ -41,7 +62,7 @@ export function Layout({ title, path, children }: Props) {
               </nav>
             </div>
           </header>
-          <main>{children}</main>
+          <main class={styles.main}>{children}</main>
         </body>
       </html>
     </>

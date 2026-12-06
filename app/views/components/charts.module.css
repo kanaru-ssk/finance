@@ -1,0 +1,40 @@
+.chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.chart text {
+  fill: var(--text-2);
+  font-size: 11px;
+}
+.gridLine {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+.zeroLine {
+  stroke: var(--text-2);
+  stroke-width: 1;
+}
+.hit {
+  fill: transparent;
+}
+.hit:hover {
+  fill: var(--text-2);
+  fill-opacity: 0.08;
+}
+.legend {
+  display: flex;
+  gap: 16px;
+  font-size: 0.85rem;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.legend span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+  background: var(--swatch);
+}

@@ -4,6 +4,8 @@ import type { TransactionRow } from "../../repositories/transactions.ts";
 import { Amount } from "../components/amount.tsx";
 import { DeleteButton, Select } from "../components/form.tsx";
 import { Layout } from "../layout.tsx";
+import ui from "../components/ui.module.css";
+import styles from "./transactions.module.css";
 
 type Props = {
   month: string;
@@ -37,31 +39,31 @@ export function TransactionsPage({
 
   return (
     <Layout title="取引" path="/transactions">
-      <div class="spread">
+      <div class={ui.spread}>
         <h1>取引</h1>
-        <div class="actions">
-          <a class="button primary" href="/transactions/new">
+        <div class={ui.actions}>
+          <a class={`${ui.button} ${ui.primary}`} href="/transactions/new">
             収入・支出を記録
           </a>
-          <a class="button" href="/transfers/new">
+          <a class={ui.button} href="/transfers/new">
             振替を記録
           </a>
-          <a class="button" href="/export/transactions.csv">
+          <a class={ui.button} href="/export/transactions.csv">
             CSV ダウンロード
           </a>
         </div>
       </div>
 
-      <section class="card">
-        <div class="spread">
-          <div class="pager">
+      <section class={ui.card}>
+        <div class={ui.spread}>
+          <div class={ui.pager}>
             <a href={`/transactions${query({ month: addMonths(month, -1), ...filters })}`}>
               ← 前月
             </a>
             <strong>{month.replace("-", "年")}月</strong>
             <a href={`/transactions${query({ month: addMonths(month, 1), ...filters })}`}>翌月 →</a>
           </div>
-          <form method="get" action="/transactions" class="row">
+          <form method="get" action="/transactions" class={ui.row}>
             <input type="hidden" name="month" value={month} />
             <Select
               label="口座"
@@ -80,32 +82,32 @@ export function TransactionsPage({
             <button type="submit">絞り込み</button>
           </form>
         </div>
-        <div class="stats">
-          <div class="stat">
-            <div class="label">収入</div>
-            <div class="value">
+        <div class={ui.stats}>
+          <div>
+            <div class={ui.statLabel}>収入</div>
+            <div class={ui.statValue}>
               <Amount value={income} />
             </div>
           </div>
-          <div class="stat">
-            <div class="label">支出</div>
-            <div class="value">
+          <div>
+            <div class={ui.statLabel}>支出</div>
+            <div class={ui.statValue}>
               <Amount value={-expense} />
             </div>
           </div>
-          <div class="stat">
-            <div class="label">収支</div>
-            <div class="value">
+          <div>
+            <div class={ui.statLabel}>収支</div>
+            <div class={ui.statValue}>
               <Amount value={income + expense} sign />
             </div>
           </div>
         </div>
-        <p class="muted small">収入・支出には振替を含みません。</p>
+        <p class={`${ui.muted} ${ui.small}`}>収入・支出には振替を含みません。</p>
       </section>
 
-      <section class="card">
+      <section class={ui.card}>
         {rows.length === 0 ? (
-          <p class="muted">この月の取引はありません。</p>
+          <p class={ui.muted}>この月の取引はありません。</p>
         ) : (
           <TransactionTable rows={rows} />
         )}
@@ -128,7 +130,7 @@ export function TransactionTable({
           <th>日付</th>
           <th>口座</th>
           <th>カテゴリ / 振替</th>
-          <th class="num">金額</th>
+          <th class={ui.num}>金額</th>
           <th>メモ</th>
           {actions && <th>操作</th>}
         </tr>
@@ -143,13 +145,13 @@ export function TransactionTable({
                 ? `振替 ${r.amount < 0 ? "→" : "←"} ${r.counter_account_name ?? ""}`
                 : r.category_name}
             </td>
-            <td class="num">
+            <td class={ui.num}>
               <Amount value={r.amount} sign />
             </td>
-            <td class="wrap">{r.memo}</td>
+            <td class={styles.wrap}>{r.memo}</td>
             {actions && (
               <td>
-                <div class="actions">
+                <div class={ui.actions}>
                   <a href={`/transactions/${r.id}/edit`}>編集</a>
                   <DeleteButton action={`/transactions/${r.id}/delete`}>
                     {r.transfer_id ? "振替の両方の行を削除しますか？" : undefined}

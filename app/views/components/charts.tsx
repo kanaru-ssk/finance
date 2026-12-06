@@ -1,4 +1,6 @@
 import { formatCompactYen, formatYen } from "../../lib/format.ts";
+import ui from "./ui.module.css";
+import styles from "./charts.module.css";
 
 const WIDTH = 720;
 const HEIGHT = 240;
@@ -39,7 +41,7 @@ function YAxis({ values, y }: { values: number[]; y: (v: number) => number }) {
       {values.map((v) => (
         <g>
           <line
-            class={v === 0 ? "zero-line" : "grid-line"}
+            class={v === 0 ? styles.zeroLine : styles.gridLine}
             x1={PAD.left}
             x2={WIDTH - PAD.right}
             y1={y(v)}
@@ -63,7 +65,7 @@ type LinePoint = { label: string; value: number };
 
 /** 1 系列の折れ線。各点の <title> がホバー時のツールチップになる */
 export function LineChart({ points, title }: { points: LinePoint[]; title: string }) {
-  if (points.length === 0) return <p class="muted">データがありません</p>;
+  if (points.length === 0) return <p class={ui.muted}>データがありません</p>;
   const values = points.map((p) => p.value);
   const yTicks = ticks(Math.min(...values), Math.max(...values));
   const y = scale(yTicks);
@@ -74,7 +76,7 @@ export function LineChart({ points, title }: { points: LinePoint[]; title: strin
   const hitW = points.length > 1 ? step : PLOT_W;
 
   return (
-    <svg class="chart" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={title}>
+    <svg class={styles.chart} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={title}>
       <YAxis values={yTicks} y={y} />
       <path
         d={path}
@@ -98,7 +100,7 @@ export function LineChart({ points, title }: { points: LinePoint[]; title: strin
             stroke="var(--surface)"
             stroke-width="2"
           />
-          <rect class="hit" x={x(i) - hitW / 2} y={PAD.top} width={hitW} height={PLOT_H}>
+          <rect class={styles.hit} x={x(i) - hitW / 2} y={PAD.top} width={hitW} height={PLOT_H}>
             <title>{`${p.label}: ${formatYen(p.value)}`}</title>
           </rect>
         </g>
@@ -111,7 +113,7 @@ type FlowPoint = { label: string; income: number; expense: number };
 
 /** 月ごとの収入・支出を並べた棒グラフ (支出は絶対値で表示) */
 export function IncomeExpenseChart({ points, title }: { points: FlowPoint[]; title: string }) {
-  if (points.length === 0) return <p class="muted">データがありません</p>;
+  if (points.length === 0) return <p class={ui.muted}>データがありません</p>;
   const max = Math.max(...points.flatMap((p) => [p.income, -p.expense]));
   const yTicks = ticks(0, max);
   const y = scale(yTicks);
@@ -130,11 +132,11 @@ export function IncomeExpenseChart({ points, title }: { points: FlowPoint[]; tit
 
   return (
     <>
-      <div class="legend">
+      <div class={styles.legend}>
         <span style="--swatch: var(--series-1)">収入</span>
         <span style="--swatch: var(--series-2)">支出</span>
       </div>
-      <svg class="chart" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={title}>
+      <svg class={styles.chart} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={title}>
         <YAxis values={yTicks} y={y} />
         {points.map((p, i) => {
           const cx = PAD.left + band * i + band / 2;
@@ -147,7 +149,7 @@ export function IncomeExpenseChart({ points, title }: { points: FlowPoint[]; tit
                   {shortMonth(p.label, i)}
                 </text>
               )}
-              <rect class="hit" x={cx - band / 2} y={PAD.top} width={band} height={PLOT_H}>
+              <rect class={styles.hit} x={cx - band / 2} y={PAD.top} width={band} height={PLOT_H}>
                 <title>
                   {`${p.label}\n収入: ${formatYen(p.income)}\n支出: ${formatYen(-p.expense)}\n収支: ${formatYen(p.income + p.expense)}`}
                 </title>
