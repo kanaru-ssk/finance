@@ -24,50 +24,65 @@ export function BalancesPage({ today, table }: Props) {
           </p>
         ) : (
           <>
-            <div class={styles.scroll}>
-              <table class={styles.history}>
+            <div class={styles.wrap}>
+              {/* 口座の列はスクロール領域の外に置き、横にスクロールしても動かないようにする */}
+              <table class={styles.accounts}>
                 <thead>
                   <tr>
                     <th>口座</th>
-                    {table.dates.map((d) => (
-                      <th class={ui.num}>{d}</th>
-                    ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {table.rows.map(({ account, cells }) => (
+                  {table.rows.map(({ account }) => (
                     <tr class={account.disabled_at ? ui.disabled : undefined}>
                       <th scope="row">
                         {account.name}
                         {account.disabled_at && <span class={ui.badge}>無効</span>}
                       </th>
-                      {cells.map((cell, i) => {
-                        const date = table.dates[i]!;
-                        const content = cell ? <Amount value={cell.balance} sign /> : "—";
-                        return (
-                          <td
-                            class={[
-                              ui.num,
-                              cell && cell.kind !== "recorded" && styles.unrecorded,
-                              !cell && styles.empty,
-                            ]
-                              .filter(Boolean)
-                              .join(" ")}
-                          >
-                            {date < today ? (
-                              <a href={editUrl(account.id, date)} class={styles.cellLink}>
-                                {content}
-                              </a>
-                            ) : (
-                              content
-                            )}
-                          </td>
-                        );
-                      })}
                     </tr>
                   ))}
                 </tbody>
               </table>
+              <div class={styles.scroll}>
+                <table class={styles.history}>
+                  <thead>
+                    <tr>
+                      {table.dates.map((d) => (
+                        <th class={ui.num}>{d}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {table.rows.map(({ account, cells }) => (
+                      <tr class={account.disabled_at ? ui.disabled : undefined}>
+                        {cells.map((cell, i) => {
+                          const date = table.dates[i]!;
+                          const content = cell ? <Amount value={cell.balance} sign /> : "—";
+                          return (
+                            <td
+                              class={[
+                                ui.num,
+                                cell && cell.kind !== "recorded" && styles.unrecorded,
+                                !cell && styles.empty,
+                              ]
+                                .filter(Boolean)
+                                .join(" ")}
+                            >
+                              {date < today ? (
+                                <a href={editUrl(account.id, date)} class={styles.cellLink}>
+                                  {content}
+                                </a>
+                              ) : (
+                                content
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </>
         )}
