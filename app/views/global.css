@@ -54,6 +54,10 @@ h2 {
   font-size: 1.1rem;
   margin: 0 0 12px;
 }
+h3 {
+  font-size: 1rem;
+  margin: 20px 0 8px;
+}
 table {
   width: 100%;
   border-collapse: collapse;

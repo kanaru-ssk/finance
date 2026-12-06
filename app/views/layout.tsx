@@ -4,13 +4,11 @@ import uiCss from "./components/ui.module.css?inline";
 import globalCss from "./global.css?inline";
 import styles from "./layout.module.css";
 
+/** ダッシュボードへはロゴから移動する */
 const NAV = [
-  { href: "/", label: "ダッシュボード" },
   { href: "/transactions", label: "取引" },
   { href: "/balances", label: "残高" },
-  { href: "/reports", label: "レポート" },
-  { href: "/accounts", label: "口座" },
-  { href: "/categories", label: "カテゴリ" },
+  { href: "/settings", label: "設定" },
 ] as const;
 
 /**
@@ -34,9 +32,7 @@ const CSS = [
 type Props = { title: string; path: string; children: Child };
 
 export function Layout({ title, path, children }: Props) {
-  const current = NAV.filter((n) => (n.href === "/" ? path === "/" : path.startsWith(n.href))).at(
-    -1,
-  );
+  const current = NAV.find((n) => path.startsWith(n.href));
   return (
     <>
       {raw("<!DOCTYPE html>")}

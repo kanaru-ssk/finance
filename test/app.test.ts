@@ -13,22 +13,17 @@ beforeAll(async () => {
 });
 
 describe("ページ", () => {
-  it.each([
-    "/",
-    "/transactions",
-    "/transactions/new",
-    "/balances",
-    "/reports",
-    "/accounts",
-    "/categories",
-  ])("%s を表示できる", async (path) => {
-    const res = await request(path);
-    expect(res.status).toBe(200);
-    expect(res.headers.get("Content-Type")).toContain("text/html");
-    const html = await res.text();
-    expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
-    expect(html).not.toContain("<script");
-  });
+  it.each(["/", "/transactions", "/transactions/new", "/balances", "/?year=2025", "/settings"])(
+    "%s を表示できる",
+    async (path) => {
+      const res = await request(path);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("Content-Type")).toContain("text/html");
+      const html = await res.text();
+      expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
+      expect(html).not.toContain("<script");
+    },
+  );
 });
 
 describe("口座・カテゴリ", () => {
@@ -46,7 +41,9 @@ describe("口座・カテゴリ", () => {
 
   it("名前を変更し、無効化・有効化できる", async () => {
     const id = await idOf("categories", "食費");
-    expect((await post(`/categories/${id}`, { name: "食料品" })).status).toBe(303);
+    const renamed = await post(`/categories/${id}`, { name: "食料品" });
+    expect(renamed.status).toBe(303);
+    expect(renamed.headers.get("Location")).toBe("/settings#categories");
     expect((await post(`/categories/${id}/disable`)).status).toBe(303);
     let row = await env.DB.prepare("SELECT name, disabled_at FROM categories WHERE id = ?")
       .bind(id)
@@ -308,8 +305,8 @@ describe("残高と CSV", () => {
     expect(await count("SELECT count(*) AS n FROM balance_snapshots WHERE id = ?", id)).toBe(0);
   });
 
-  it("レポートにカテゴリ別の集計を表示する", async () => {
-    const html = await (await request("/reports?year=2026")).text();
+  it("ダッシュボードに年ごとのカテゴリ別の集計を表示する", async () => {
+    const html = await (await request("/?year=2026")).text();
     expect(html).toContain("給与");
     expect(html).toContain("¥300,000");
   });
