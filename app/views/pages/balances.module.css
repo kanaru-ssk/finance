@@ -1,28 +1,40 @@
 /*
+ * 口座の列 (.accounts) と日付の列 (.history) を別の表にし、日付の表だけを横にスクロールする。
+ * position: sticky では端までスクロールしたときのバウンスで口座の列も一緒に動くため
+ */
+.wrap {
+  display: flex;
+}
+/* 2つの表で行の高さをそろえる */
+.accounts tr,
+.history tr {
+  height: 2.25rem;
+}
+.accounts {
+  width: auto;
+  flex: none;
+}
+.accounts tbody th {
+  font-weight: normal;
+  color: var(--text);
+  font-size: 0.85rem;
+}
+/* 無効化された口座 */
+.disabledAccount {
+  opacity: 0.5;
+}
+/*
  * 日付は左から古い順。direction: rtl のスクロール領域は右端から表示されるので、
  * JavaScript なしで最新の日付が最初に見える
  */
 .scroll {
+  flex: 1;
+  min-width: 0;
   overflow-x: auto;
   direction: rtl;
 }
 .history {
   direction: ltr;
-}
-/* 口座の列は横にスクロールしても見えるようにする */
-.history tbody th,
-.history thead th:first-child {
-  position: sticky;
-  left: 0;
-  /* 薄い表示のセル (opacity) より前面に出す */
-  z-index: 1;
-  /* カードの枠を使わず、ページの背景に直接置く */
-  background: var(--bg);
-}
-.history tbody th {
-  font-weight: normal;
-  color: var(--text);
-  font-size: 0.85rem;
 }
 /* 金額全体を押せるようにし、下線は付けない */
 .cellLink {
