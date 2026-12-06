@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { secureHeaders } from "hono/secure-headers";
-import { deleteBalance, recordBalance, showBalances } from "./handlers/balances.tsx";
+import { deleteBalance, editBalance, recordBalance, showBalances } from "./handlers/balances.tsx";
 import { showDashboard } from "./handlers/dashboard.tsx";
 import { exportAssets, exportTransactions } from "./handlers/exports.ts";
 import {
@@ -50,6 +50,7 @@ app.post("/transactions/:id/delete", deleteTransaction);
 
 // 残高
 app.get("/balances", showBalances);
+app.get("/balances/edit", editBalance);
 app.post("/balances", recordBalance);
 app.post("/balances/:id/delete", deleteBalance);
 
