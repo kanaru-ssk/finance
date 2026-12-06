@@ -80,36 +80,38 @@ export function BalancesPage({ today, accounts, balances, history, form }: Props
             <p class={`${ui.muted} ${ui.small}`}>
               薄い表示は、その日の記録がなく直前の記録の残高を引き継いだものです。
             </p>
-            <table class={styles.history}>
-              <thead>
-                <tr>
-                  <th>口座</th>
-                  {history.dates.map((d) => (
-                    <th class={ui.num}>{d}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {history.rows.map(({ account, cells }) => (
-                  <tr class={account.disabled_at ? ui.disabled : undefined}>
-                    <th scope="row">
-                      {account.name}
-                      {account.disabled_at && <span class={ui.badge}>無効</span>}
-                    </th>
-                    {cells.map((cell) => (
-                      <td
-                        class={`${ui.num} ${cell && cell.id === undefined ? styles.carried : ""}`}
-                      >
-                        {cell && <Amount value={cell.balance} sign />}
-                        {cell?.id !== undefined && (
-                          <DeleteButton action={`/balances/${cell.id}/delete`} label="×" />
-                        )}
-                      </td>
+            <div class={styles.scroll}>
+              <table class={styles.history}>
+                <thead>
+                  <tr>
+                    <th>口座</th>
+                    {history.dates.map((d) => (
+                      <th class={ui.num}>{d}</th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {history.rows.map(({ account, cells }) => (
+                    <tr class={account.disabled_at ? ui.disabled : undefined}>
+                      <th scope="row">
+                        {account.name}
+                        {account.disabled_at && <span class={ui.badge}>無効</span>}
+                      </th>
+                      {cells.map((cell) => (
+                        <td
+                          class={`${ui.num} ${cell && cell.id === undefined ? styles.carried : ""}`}
+                        >
+                          {cell && <Amount value={cell.balance} sign />}
+                          {cell?.id !== undefined && (
+                            <DeleteButton action={`/balances/${cell.id}/delete`} label="×" />
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </>
         )}
       </section>

@@ -1,3 +1,14 @@
+/*
+ * 日付は左から古い順。direction: rtl のスクロール領域は右端から表示されるので、
+ * JavaScript なしで最新の日付が最初に見える
+ */
+.scroll {
+  overflow-x: auto;
+  direction: rtl;
+}
+.history {
+  direction: ltr;
+}
 /* 口座の列は横にスクロールしても見えるようにする */
 .history tbody th,
 .history thead th:first-child {

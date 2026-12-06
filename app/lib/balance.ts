@@ -54,7 +54,7 @@ export type SnapshotCell = {
 };
 
 export type SnapshotHistory<A> = {
-  /** 記録のある日付 (新しい順) */
+  /** 記録のある日付 (古い順) */
   dates: string[];
   /** 記録のある口座ごとに、dates と同じ順のセル。最初の記録より前は null */
   rows: { account: A; cells: (SnapshotCell | null)[] }[];
@@ -89,9 +89,9 @@ export function snapshotHistory<A extends { id: number }>(
       }
       return last;
     });
-    return [{ account, cells: cells.toReversed() }];
+    return [{ account, cells }];
   });
-  return { dates: ascending.toReversed(), rows };
+  return { dates: ascending, rows };
 }
 
 /** 口座ごとに、date 以前で最新の記録の残高 */

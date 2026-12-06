@@ -41,20 +41,20 @@ describe("balancesAt", () => {
 });
 
 describe("snapshotHistory", () => {
-  it("口座 × 日付 (新しい順) の表にし、記録のない日付は直前の記録を引き継ぐ", () => {
+  it("口座 × 日付 (古い順) の表にし、記録のない日付は直前の記録を引き継ぐ", () => {
     const accounts = [{ id: 1 }, { id: 2 }, { id: 3 }];
     const result = snapshotHistory(accounts, [
       { id: 10, account_id: 1, date: "2026-01-31", balance: 100 },
       { id: 11, account_id: 2, date: "2026-02-28", balance: -50 },
       { id: 12, account_id: 1, date: "2026-03-31", balance: 300 },
     ]);
-    expect(result.dates).toEqual(["2026-03-31", "2026-02-28", "2026-01-31"]);
+    expect(result.dates).toEqual(["2026-01-31", "2026-02-28", "2026-03-31"]);
     expect(result.rows).toEqual([
       {
         account: { id: 1 },
-        cells: [{ balance: 300, id: 12 }, { balance: 100 }, { balance: 100, id: 10 }],
+        cells: [{ balance: 100, id: 10 }, { balance: 100 }, { balance: 300, id: 12 }],
       },
-      { account: { id: 2 }, cells: [{ balance: -50 }, { balance: -50, id: 11 }, null] },
+      { account: { id: 2 }, cells: [null, { balance: -50, id: 11 }, { balance: -50 }] },
     ]);
   });
 
