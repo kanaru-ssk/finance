@@ -30,11 +30,6 @@ describe("ページ", () => {
     expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
     expect(html).not.toContain("<script");
   });
-
-  it("スタイルシートを配信する", async () => {
-    const res = await request("/style.css");
-    expect(res.headers.get("Content-Type")).toContain("text/css");
-  });
 });
 
 describe("口座・カテゴリ", () => {

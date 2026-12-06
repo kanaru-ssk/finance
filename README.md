@@ -40,9 +40,10 @@ app/
 ├── lib/              # 日付・金額・CSV・残高計算などの純粋な関数
 └── views/
     ├── layout.tsx
-    ├── styles.ts     # /style.css として配信する CSS
     ├── components/   # フォーム部品・SVG のグラフなど
     └── pages/        # ページ
+public/
+└── style.css         # Workers Assets から /style.css として配信する CSS
 ```
 
 ## database
