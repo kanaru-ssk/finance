@@ -1,5 +1,7 @@
 import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
+import uiCss from "./components/ui.module.css?inline";
+import globalCss from "./global.css?inline";
 import styles from "./layout.module.css";
 
 const NAV = [
@@ -12,18 +14,22 @@ const NAV = [
 ] as const;
 
 /**
- * ビルドでは styles.ts から読み込む CSS がまとめられ、Workers Assets の /style.css になる。
- * 開発中はまとめたファイルが無いので、Vite が配信する CSS を styles.ts と同じ順で読み込む
+ * CSS はすべて <style> に埋め込む。?inline で読み込んだ CSS Modules も、
+ * クラス名は通常の import と同じになる。global.css → ui.module.css → 他の順に並べる
  */
-const STYLESHEETS = import.meta.env.DEV
-  ? [
-      ...new Set([
-        "./global.css",
-        "./components/ui.module.css",
-        ...Object.keys(import.meta.glob("./**/*.module.css")),
-      ]),
-    ].map((p) => `/app/views/${p.slice("./".length)}`)
-  : ["/style.css"];
+const CSS = [
+  globalCss,
+  uiCss,
+  ...Object.entries(
+    import.meta.glob<string>("./**/*.module.css", {
+      query: "?inline",
+      import: "default",
+      eager: true,
+    }),
+  )
+    .filter(([path]) => path !== "./components/ui.module.css")
+    .map(([, css]) => css),
+].join("");
 
 type Props = { title: string; path: string; children: Child };
 
@@ -39,9 +45,7 @@ export function Layout({ title, path, children }: Props) {
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <title>{`${title} | finance`}</title>
-          {STYLESHEETS.map((href) => (
-            <link rel="stylesheet" href={href} />
-          ))}
+          <style>{raw(CSS)}</style>
         </head>
         <body>
           <header class={styles.header}>

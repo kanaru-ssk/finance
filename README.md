@@ -40,13 +40,12 @@ app/
 ├── lib/              # 日付・金額・CSV・残高計算などの純粋な関数
 └── views/
     ├── layout.tsx
-    ├── styles.ts     # CSS をまとめるクライアントビルドのエントリ
     ├── global.css    # デザイントークンと要素のスタイル
     ├── components/   # フォーム部品・SVG のグラフなど
     └── pages/        # ページ
 ```
 
-スタイルは CSS Modules で、コンポーネントと同じ場所に `*.module.css` として置く。複数の場所で使うクラスは `components/ui.module.css` にまとめる。ビルドでは Vite のクライアント環境が `styles.ts` から全ての CSS を 1 つの `style.css` にまとめ、Workers Assets から `/style.css` として配信する。開発中は Vite が各 CSS ファイルをそのまま配信する。
+スタイルは CSS Modules で、コンポーネントと同じ場所に `*.module.css` として置く。複数の場所で使うクラスは `components/ui.module.css` にまとめる。CSS は `?inline` で文字列として読み込み、`layout.tsx` が全ページの `<style>` に埋め込む。
 
 ## database
 
