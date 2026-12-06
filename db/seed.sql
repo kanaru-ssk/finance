@@ -12,12 +12,11 @@ DELETE FROM categories        WHERE user_id = (SELECT id FROM users WHERE email 
 INSERT INTO accounts (user_id, name, disabled_at)
 SELECT u.id, a.name, a.disabled_at
 FROM users u, (
-  SELECT 'メインバンク' AS name, NULL AS disabled_at UNION ALL
-  SELECT 'ネット銀行', NULL UNION ALL
-  SELECT 'クレジットカード', NULL UNION ALL
-  SELECT '証券口座', NULL UNION ALL
-  SELECT '財布', NULL UNION ALL
-  SELECT '旧口座', unixepoch()
+  SELECT '銀行' AS name, NULL AS disabled_at UNION ALL
+  SELECT '証券', NULL UNION ALL
+  SELECT '現金', NULL UNION ALL
+  SELECT 'クレカ', NULL UNION ALL
+  SELECT '旧銀行', unixepoch()
 ) a
 WHERE u.email = 'dev@example.com';
 
@@ -46,12 +45,11 @@ SELECT u.id, a.id, date('now', 'start of month', '-12 months', '-1 day'), s.bala
 FROM users u
 JOIN accounts a ON a.user_id = u.id
 JOIN (
-  SELECT 'メインバンク' AS name, 1200000 AS balance UNION ALL
-  SELECT 'ネット銀行', 500000 UNION ALL
-  SELECT 'クレジットカード', -80000 UNION ALL
-  SELECT '証券口座', 2000000 UNION ALL
-  SELECT '財布', 20000 UNION ALL
-  SELECT '旧口座', 0
+  SELECT '銀行' AS name, 1700000 AS balance UNION ALL
+  SELECT '証券', 2000000 UNION ALL
+  SELECT '現金', 20000 UNION ALL
+  SELECT 'クレカ', -80000 UNION ALL
+  SELECT '旧銀行', 0
 ) s ON s.name = a.name
 WHERE u.email = 'dev@example.com';
 
@@ -64,18 +62,18 @@ WITH RECURSIVE
   ),
   -- day は月初からの日数 (0 始まり)。amount は正なら収入、負なら支出
   plan(account, category, day, amount, memo) AS (
-    SELECT 'メインバンク',     '給与',       24, 320000, NULL UNION ALL
-    SELECT 'メインバンク',     '住居費',     26, -95000, '家賃' UNION ALL
-    SELECT 'クレジットカード', '水道光熱費', 14, -12000, '電気・ガス' UNION ALL
-    SELECT 'クレジットカード', '通信費',     19, -6500,  'スマホ' UNION ALL
-    SELECT 'クレジットカード', '食費',       2,  -18000, 'スーパー' UNION ALL
-    SELECT 'クレジットカード', '食費',       12, -16000, 'スーパー' UNION ALL
-    SELECT 'クレジットカード', '食費',       22, -17000, 'スーパー' UNION ALL
-    SELECT '財布',             '食費',       7,  -4500,  '外食' UNION ALL
-    SELECT 'クレジットカード', '日用品',     9,  -5000,  'ドラッグストア' UNION ALL
-    SELECT 'クレジットカード', '交通費',     0,  -10000, '定期券' UNION ALL
-    SELECT 'クレジットカード', '交際費',     17, -8000,  '飲み会' UNION ALL
-    SELECT 'クレジットカード', '趣味',       20, -7000,  '本・映画'
+    SELECT '銀行',   '給与',       24, 320000, NULL UNION ALL
+    SELECT '銀行',   '住居費',     26, -95000, '家賃' UNION ALL
+    SELECT 'クレカ', '水道光熱費', 14, -12000, '電気・ガス' UNION ALL
+    SELECT 'クレカ', '通信費',     19, -6500,  'スマホ' UNION ALL
+    SELECT 'クレカ', '食費',       2,  -18000, 'スーパー' UNION ALL
+    SELECT 'クレカ', '食費',       12, -16000, 'スーパー' UNION ALL
+    SELECT 'クレカ', '食費',       22, -17000, 'スーパー' UNION ALL
+    SELECT '現金',   '食費',       7,  -4500,  '外食' UNION ALL
+    SELECT 'クレカ', '日用品',     9,  -5000,  'ドラッグストア' UNION ALL
+    SELECT 'クレカ', '交通費',     0,  -10000, '定期券' UNION ALL
+    SELECT 'クレカ', '交際費',     17, -8000,  '飲み会' UNION ALL
+    SELECT 'クレカ', '趣味',       20, -7000,  '本・映画'
   )
 SELECT u.id, a.id, c.id, date(b.first_day, '+' || p.day || ' days'),
        -- 月ごとに少し金額を揺らす (給与・家賃などの固定費は揺らさない)
@@ -94,12 +92,12 @@ INSERT INTO transactions (user_id, account_id, category_id, date, amount, memo)
 SELECT u.id, a.id, c.id, x.date, x.amount, x.memo
 FROM users u
 JOIN (
-  SELECT 'メインバンク' AS account, '賞与' AS category, date('now', 'start of month', '-6 months', '+9 days') AS date, 600000 AS amount, '夏季賞与' AS memo UNION ALL
-  SELECT 'メインバンク', '賞与', date('now', 'start of month', '-12 months', '+9 days'), 550000, '冬季賞与' UNION ALL
-  SELECT 'ネット銀行', '副収入', date('now', 'start of month', '-3 months', '+14 days'), 45000, '原稿料' UNION ALL
-  SELECT 'クレジットカード', '医療費', date('now', 'start of month', '-4 months', '+5 days'), -8200, '歯医者' UNION ALL
-  SELECT 'クレジットカード', '趣味', date('now', 'start of month', '-2 months', '+10 days'), -120000, 'カメラ' UNION ALL
-  SELECT '旧口座', '旧カテゴリ', date('now', 'start of month', '-11 months', '+3 days'), -3000, '解約前の取引'
+  SELECT '銀行' AS account, '賞与' AS category, date('now', 'start of month', '-6 months', '+9 days') AS date, 600000 AS amount, '夏季賞与' AS memo UNION ALL
+  SELECT '銀行', '賞与', date('now', 'start of month', '-12 months', '+9 days'), 550000, '冬季賞与' UNION ALL
+  SELECT '銀行', '副収入', date('now', 'start of month', '-3 months', '+14 days'), 45000, '原稿料' UNION ALL
+  SELECT 'クレカ', '医療費', date('now', 'start of month', '-4 months', '+5 days'), -8200, '歯医者' UNION ALL
+  SELECT 'クレカ', '趣味', date('now', 'start of month', '-2 months', '+10 days'), -120000, 'カメラ' UNION ALL
+  SELECT '旧銀行', '旧カテゴリ', date('now', 'start of month', '-11 months', '+3 days'), -3000, '解約前の取引'
 ) x
 JOIN accounts a ON a.user_id = u.id AND a.name = x.account
 JOIN categories c ON c.user_id = u.id AND c.name = x.category
@@ -110,10 +108,9 @@ CREATE TEMP TABLE seed_transfers AS
 WITH RECURSIVE
   months(n) AS (SELECT 12 UNION ALL SELECT n - 1 FROM months WHERE n > 0),
   plan(from_account, to_account, day, amount, memo) AS (
-    SELECT 'メインバンク', 'クレジットカード', 26, 110000, 'カード引き落とし' UNION ALL
-    SELECT 'メインバンク', '証券口座',         25, 50000,  '積立' UNION ALL
-    SELECT 'メインバンク', '財布',             0,  20000,  'ATM 引き出し' UNION ALL
-    SELECT 'メインバンク', 'ネット銀行',       25, 30000,  '貯金'
+    SELECT '銀行', 'クレカ', 26, 110000, 'カード引き落とし' UNION ALL
+    SELECT '銀行', '証券',   25, 50000,  '積立' UNION ALL
+    SELECT '銀行', '現金',   0,  20000,  'ATM 引き出し'
   )
 SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' ||
              substr('89ab', 1 + abs(random()) % 4, 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6))) AS transfer_id,
@@ -136,11 +133,11 @@ JOIN accounts a ON a.user_id = u.id AND a.name = t.to_account;
 
 DROP TABLE seed_transfers;
 
--- 証券口座の評価額は取引と合わないので、四半期末ごとに残高を記録する
+-- 証券の評価額は取引と合わないので、四半期末ごとに残高を記録する
 INSERT INTO balance_snapshots (user_id, account_id, date, balance)
 SELECT u.id, a.id, date('now', 'start of month', '-' || q.n || ' months', '-1 day'), q.balance
 FROM users u
-JOIN accounts a ON a.user_id = u.id AND a.name = '証券口座'
+JOIN accounts a ON a.user_id = u.id AND a.name = '証券'
 JOIN (
   SELECT 9 AS n, 2230000 AS balance UNION ALL
   SELECT 6, 2310000 UNION ALL
