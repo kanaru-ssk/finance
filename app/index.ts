@@ -9,7 +9,7 @@ import { masterRoutes } from "./routes/masters.tsx";
 import { reportRoutes } from "./routes/reports.tsx";
 import { transactionRoutes } from "./routes/transactions.tsx";
 import type { AppEnv } from "./types.ts";
-import { css } from "./views/styles.ts";
+import css from "./views/styles.css?raw";
 
 const app = new Hono<AppEnv>();
 
