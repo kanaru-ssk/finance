@@ -31,9 +31,9 @@ UI は Hono の JSX を SSR するだけで、クライアントで動く JavaSc
 
 ```
 app/
-├── index.ts          # ルーティングとミドルウェア
+├── index.ts          # ミドルウェアと全エンドポイントの一覧
 ├── middleware/       # 認証 (Cloudflare Access)
-├── routes/           # リクエストの処理
+├── handlers/         # リクエストの処理 (入力の検証・データの読み書き・ページの描画・リダイレクト)
 ├── schemas/          # zod スキーマ (フォームの検証)
 ├── repositories/     # D1 へのクエリ
 ├── services/         # 複数のリポジトリを組み合わせた計算 (資産推移)
@@ -42,7 +42,7 @@ app/
     ├── layout.tsx
     ├── global.css    # デザイントークンと要素のスタイル
     ├── components/   # フォーム部品・SVG のグラフなど
-    └── pages/        # ページ
+    └── pages/        # ページ (props を受け取って表示するだけ)
 ```
 
 スタイルは CSS Modules で、コンポーネントと同じ場所に `*.module.css` として置く。複数の場所で使うクラスは `components/ui.module.css` にまとめる。CSS は `?inline` で文字列として読み込み、`layout.tsx` が全ページの `<style>` に埋め込む。

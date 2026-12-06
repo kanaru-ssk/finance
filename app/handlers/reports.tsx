@@ -1,15 +1,13 @@
-import { Hono } from "hono";
 import { monthRange, today } from "../lib/date.ts";
 import { parseOrUndefined } from "../lib/validation.ts";
 import { categoryMonthly, monthlyFlows } from "../repositories/reports.ts";
 import { yearSchema } from "../schemas/common.ts";
 import { assetTrend } from "../services/asset-trend.ts";
-import type { AppEnv } from "../types.ts";
+import type { AppContext } from "../types.ts";
 import { ReportsPage } from "../views/pages/reports.tsx";
 
-export const reportRoutes = new Hono<AppEnv>();
-
-reportRoutes.get("/", async (c) => {
+/** GET /reports */
+export async function showReports(c: AppContext) {
   const userId = c.var.user.id;
   const year = parseOrUndefined(yearSchema, c.req.query("year")) ?? Number(today().slice(0, 4));
   const from = `${year}-01-01`;
@@ -28,4 +26,4 @@ reportRoutes.get("/", async (c) => {
       trend={trend}
     />,
   );
-});
+}

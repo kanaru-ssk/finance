@@ -107,6 +107,9 @@ describe("取引", () => {
 
     const edit = await request(`/transactions/${tx!.id}/edit`);
     expect(await edit.text()).toContain('value="1500"');
+    const others = await request(`/transactions/${tx!.id}/edit`, { email: "mallory@example.com" });
+    expect(others.status).toBe(404);
+    expect((await request("/transactions/abc/edit")).status).toBe(404);
 
     await post(`/transactions/${tx!.id}`, {
       kind: "expense",
