@@ -19,12 +19,13 @@
   left: 0;
   /* 薄い表示のセル (opacity) より前面に出す */
   z-index: 1;
-  background: var(--surface);
+  /* カードの枠を使わず、ページの背景に直接置く */
+  background: var(--bg);
 }
 .history tbody th {
   font-weight: normal;
   color: var(--text);
-  font-size: 1rem;
+  font-size: 0.85rem;
 }
 /* 金額全体を押せるようにし、下線は付けない */
 .cellLink {

@@ -17,9 +17,7 @@ function editUrl(accountId: number, date: string): string {
 export function BalancesPage({ today, table }: Props) {
   return (
     <Layout title="残高" path="/balances">
-      <h1>残高</h1>
-
-      <section class={ui.card}>
+      <section>
         {table.rows.length === 0 ? (
           <p class={ui.muted}>
             口座がありません。<a href="/settings#accounts">設定</a>で口座を登録してください。
