@@ -15,7 +15,6 @@ function editUrl(accountId: number, date: string): string {
 }
 
 export function BalancesPage({ today, table }: Props) {
-  const hasComputed = table.rows.some(({ cells }) => cells.some((c) => c?.kind === "computed"));
   return (
     <Layout title="残高" path="/balances">
       <section>
@@ -44,20 +43,12 @@ export function BalancesPage({ today, table }: Props) {
                       </th>
                       {cells.map((cell, i) => {
                         const date = table.dates[i]!;
-                        const content = cell ? (
-                          <>
-                            <Amount value={cell.balance} sign />
-                            {cell.kind === "computed" && <span class={styles.mark}>*</span>}
-                          </>
-                        ) : (
-                          "—"
-                        );
+                        const content = cell ? <Amount value={cell.balance} sign /> : "—";
                         return (
                           <td
                             class={[
                               ui.num,
-                              cell?.kind === "carried" && styles.carried,
-                              cell?.kind === "computed" && styles.computed,
+                              cell && cell.kind !== "recorded" && styles.unrecorded,
                               !cell && styles.empty,
                             ]
                               .filter(Boolean)
@@ -78,11 +69,6 @@ export function BalancesPage({ today, table }: Props) {
                 </tbody>
               </table>
             </div>
-            {hasComputed && (
-              <p class={`${ui.muted} ${ui.small}`}>
-                * 記録がない日は、直前の記録とその後の取引から計算した残高
-              </p>
-            )}
           </>
         )}
       </section>
