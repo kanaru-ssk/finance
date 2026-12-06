@@ -1,11 +1,6 @@
 import { z } from "zod";
 import { dateSchema, memoSchema, positiveAmountSchema, selectIdSchema } from "./common.ts";
 
-export const TRANSACTION_KINDS = ["expense", "income", "transfer"] as const;
-export type TransactionKind = (typeof TRANSACTION_KINDS)[number];
-
-export const transactionKindSchema = z.enum(TRANSACTION_KINDS);
-
 /** 収入・支出 (支出は負の金額) */
 export type TransactionInput = {
   date: string;

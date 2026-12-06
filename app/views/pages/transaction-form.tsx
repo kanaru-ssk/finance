@@ -27,7 +27,7 @@ export function TransactionFormPage({
   errors = {},
   editing,
 }: Props) {
-  const kind = values.kind ?? (editing === "transfer" ? "transfer" : "expense");
+  const kind = values.kind ?? "expense";
   const title = TITLES[editing ?? "new"];
   // 新規のときは両方の項目を描画し、CSS で出し分ける
   const switchable = editing === undefined;

@@ -12,7 +12,6 @@ import {
   editTransaction,
   listTransactions,
   newTransaction,
-  newTransfer,
   updateTransaction,
 } from "./handlers/transactions.tsx";
 import { auth } from "./middleware/auth.ts";
@@ -41,7 +40,6 @@ app.get("/", showDashboard);
 app.get("/transactions", listTransactions);
 app.get("/transactions/new", newTransaction);
 app.post("/transactions", createTransaction);
-app.get("/transfers/new", newTransfer); // 旧 URL
 app.get("/transactions/:id/edit", editTransaction);
 app.post("/transactions/:id", updateTransaction);
 app.post("/transactions/:id/delete", deleteTransaction);

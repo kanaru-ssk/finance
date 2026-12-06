@@ -9,11 +9,7 @@ import { type Master, listMasters } from "../repositories/masters.ts";
 import * as transactions from "../repositories/transactions.ts";
 import type { TransactionRow } from "../repositories/transactions.ts";
 import { idSchema, monthSchema } from "../schemas/common.ts";
-import {
-  type TransactionFormOutput,
-  transactionFormSchema,
-  transactionKindSchema,
-} from "../schemas/transaction.ts";
+import { type TransactionFormOutput, transactionFormSchema } from "../schemas/transaction.ts";
 import type { AppContext } from "../types.ts";
 import type { FormState } from "../views/components/form.tsx";
 import { TransactionFormPage } from "../views/pages/transaction-form.tsx";
@@ -142,12 +138,11 @@ export async function listTransactions(c: AppContext) {
   );
 }
 
-/** GET /transactions/new (?kind=expense|income|transfer で初期の種別を選べる) */
+/** GET /transactions/new */
 export async function newTransaction(c: AppContext) {
   const masters = await loadMasters(c);
-  const kind = parseOrUndefined(transactionKindSchema, c.req.query("kind")) ?? "expense";
   return c.html(
-    <TransactionFormPage action="/transactions" {...masters} values={{ kind, date: today() }} />,
+    <TransactionFormPage action="/transactions" {...masters} values={{ date: today() }} />,
   );
 }
 
@@ -172,11 +167,6 @@ export async function createTransaction(c: AppContext) {
     />,
     422,
   );
-}
-
-/** GET /transfers/new (旧 URL) */
-export function newTransfer(c: AppContext) {
-  return c.redirect("/transactions/new?kind=transfer", 301);
 }
 
 /** 編集フォーム。種別 (収入・支出か振替か) は変えられない */

@@ -17,7 +17,6 @@ describe("ページ", () => {
     "/",
     "/transactions",
     "/transactions/new",
-    "/transactions/new?kind=transfer",
     "/balances",
     "/reports",
     "/accounts",
@@ -236,14 +235,6 @@ describe("取引", () => {
     const res = await post("/transactions", { date: "2026-01-27", amount: "100" });
     expect(res.status).toBe(422);
     expect(await res.text()).toContain("支出・収入・振替のいずれかを選んでください");
-  });
-
-  it("振替の旧 URL は統合したフォームへ転送する", async () => {
-    const res = await request("/transfers/new");
-    expect(res.status).toBe(301);
-    expect(res.headers.get("Location")).toBe("/transactions/new?kind=transfer");
-    const html = await (await request("/transactions/new?kind=transfer")).text();
-    expect(html).toContain('value="transfer" checked');
   });
 });
 
