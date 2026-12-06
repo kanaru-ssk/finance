@@ -34,10 +34,12 @@ export function BalancesPage({ today, table }: Props) {
                 </thead>
                 <tbody>
                   {table.rows.map(({ account }) => (
-                    <tr class={account.disabled_at ? ui.disabled : undefined}>
-                      <th scope="row">
+                    <tr>
+                      <th
+                        scope="row"
+                        class={account.disabled_at ? styles.disabledAccount : undefined}
+                      >
                         {account.name}
-                        {account.disabled_at && <span class={ui.badge}>無効</span>}
                       </th>
                     </tr>
                   ))}

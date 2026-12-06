@@ -5,7 +5,7 @@
 .wrap {
   display: flex;
 }
-/* 2つの表で行の高さをそろえる (無効のバッジがあっても高さが変わらないよう固定する) */
+/* 2つの表で行の高さをそろえる */
 .accounts tr,
 .history tr {
   height: 2.25rem;
@@ -18,6 +18,10 @@
   font-weight: normal;
   color: var(--text);
   font-size: 0.85rem;
+}
+/* 無効化された口座 */
+.disabledAccount {
+  opacity: 0.5;
 }
 /*
  * 日付は左から古い順。direction: rtl のスクロール領域は右端から表示されるので、
