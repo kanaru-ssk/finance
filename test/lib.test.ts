@@ -3,7 +3,7 @@ import { balancesAt } from "../app/lib/balance.ts";
 import { toCsv } from "../app/lib/csv.ts";
 import { addMonths, monthEnd, monthRange, today } from "../app/lib/date.ts";
 import { snapshotFormSchema } from "../app/schemas/balance-snapshot.ts";
-import { transactionFormSchema, transferFormSchema } from "../app/schemas/transaction.ts";
+import { transactionFormSchema } from "../app/schemas/transaction.ts";
 
 describe("balancesAt", () => {
   const dates = ["2026-01-31", "2026-02-28", "2026-03-31"];
@@ -73,15 +73,36 @@ describe("schemas", () => {
   it("支出は負、収入は正の金額になる。カンマ・全角数字も受け付ける", () => {
     const base = { date: "2026-12-01", account_id: "1", category_id: "2", memo: "" };
     expect(transactionFormSchema.parse({ ...base, kind: "expense", amount: "1,200" })).toEqual({
-      date: "2026-12-01",
-      account_id: 1,
-      category_id: 2,
-      amount: -1200,
-      memo: null,
+      type: "flow",
+      input: { date: "2026-12-01", account_id: 1, category_id: 2, amount: -1200, memo: null },
     });
-    expect(transactionFormSchema.parse({ ...base, kind: "income", amount: "３００" }).amount).toBe(
-      300,
-    );
+    expect(
+      transactionFormSchema.parse({ ...base, kind: "income", amount: "３００" }).input.amount,
+    ).toBe(300);
+  });
+
+  it("振替は口座を振替元、to_account_id を振替先とし、カテゴリは無視する", () => {
+    expect(
+      transactionFormSchema.parse({
+        kind: "transfer",
+        date: "2026-12-01",
+        account_id: "1",
+        to_account_id: "3",
+        category_id: "",
+        amount: "5,000",
+        memo: "",
+      }),
+    ).toEqual({
+      type: "transfer",
+      input: { date: "2026-12-01", from_account_id: 1, to_account_id: 3, amount: 5000, memo: null },
+    });
+  });
+
+  it("収入・支出にはカテゴリ、振替には振替先が必要", () => {
+    const base = { date: "2026-12-01", account_id: "1", amount: "100" };
+    expect(transactionFormSchema.safeParse({ ...base, kind: "expense" }).success).toBe(false);
+    expect(transactionFormSchema.safeParse({ ...base, kind: "transfer" }).success).toBe(false);
+    expect(transactionFormSchema.safeParse({ ...base, kind: "other" }).success).toBe(false);
   });
 
   it("金額は 1 以上の整数", () => {
@@ -103,9 +124,10 @@ describe("schemas", () => {
   });
 
   it("振替元と振替先は別の口座", () => {
-    const r = transferFormSchema.safeParse({
+    const r = transactionFormSchema.safeParse({
+      kind: "transfer",
       date: "2026-12-01",
-      from_account_id: "1",
+      account_id: "1",
       to_account_id: "1",
       amount: "100",
     });

@@ -16,7 +16,7 @@ export function FieldError({ message }: { message?: string }) {
 }
 
 type InputProps = {
-  label: string;
+  label: Child;
   name: string;
   value?: string | number | null;
   error?: string;
@@ -46,7 +46,7 @@ export function Input({ label, name, value, error, type = "text", ...rest }: Inp
 type Option = { id: number; name: string; disabled_at?: number | null };
 
 type SelectProps = {
-  label: string;
+  label: Child;
   name: string;
   options: Option[];
   value?: string | number | null;

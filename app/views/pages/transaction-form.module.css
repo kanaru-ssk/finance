@@ -5,3 +5,18 @@
   color: var(--text);
   font-size: 1rem;
 }
+
+/*
+ * 新規作成のフォームは JavaScript を使わず、選ばれた種別で項目を出し分ける。
+ * :has() に対応していないブラウザではすべての項目が表示されるが、
+ * サーバーは種別に関係のない項目を無視するので記録はできる
+ */
+.switchable:has(input[name="kind"][value="transfer"]:checked) .flowOnly {
+  display: none;
+}
+.switchable:not(:has(input[name="kind"][value="transfer"]:checked)) .transferOnly {
+  display: none;
+}
+.note {
+  margin: 0;
+}
