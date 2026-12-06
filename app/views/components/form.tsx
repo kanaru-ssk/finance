@@ -1,5 +1,6 @@
 import type { Child } from "hono/jsx";
 import type { FieldErrors, FormValues } from "../../lib/validation.ts";
+import { Button } from "./button.tsx";
 import ui from "./ui.module.css";
 import styles from "./form.module.css";
 
@@ -15,29 +16,44 @@ export function FieldError({ message }: { message?: string }) {
   return message ? <span class={styles.error}>{message}</span> : null;
 }
 
-type InputProps = {
-  label: Child;
+type TextInputProps = {
   name: string;
   value?: string | number | null;
-  error?: string;
+  /** 入力エラーがあるとき true (枠を赤くする) */
+  invalid?: boolean;
   type?: string;
   required?: boolean;
   placeholder?: string;
   inputmode?: "numeric" | "text";
   maxlength?: number;
+  /** ラベルを付けないときの読み上げ */
+  "aria-label"?: string;
 };
 
-export function Input({ label, name, value, error, type = "text", ...rest }: InputProps) {
+/** ラベルなしの入力欄。ラベル付きは Input を使う */
+export function TextInput({ name, value, invalid, type = "text", ...rest }: TextInputProps) {
   return (
-    <label>
+    <input
+      class={styles.control}
+      type={type}
+      name={name}
+      value={value ?? ""}
+      aria-invalid={invalid ? "true" : undefined}
+      {...rest}
+    />
+  );
+}
+
+type InputProps = Omit<TextInputProps, "invalid" | "aria-label"> & {
+  label: Child;
+  error?: string;
+};
+
+export function Input({ label, error, ...rest }: InputProps) {
+  return (
+    <label class={styles.field}>
       {label}
-      <input
-        type={type}
-        name={name}
-        value={value ?? ""}
-        aria-invalid={error ? "true" : undefined}
-        {...rest}
-      />
+      <TextInput invalid={!!error} {...rest} />
       <FieldError message={error} />
     </label>
   );
@@ -60,9 +76,14 @@ export function Select({ label, name, options, value, error, placeholder, requir
   const selected = value === undefined || value === null ? "" : String(value);
   const visible = options.filter((o) => !o.disabled_at || String(o.id) === selected);
   return (
-    <label>
+    <label class={styles.field}>
       {label}
-      <select name={name} required={required} aria-invalid={error ? "true" : undefined}>
+      <select
+        class={styles.control}
+        name={name}
+        required={required}
+        aria-invalid={error ? "true" : undefined}
+      >
         {placeholder !== undefined && <option value="">{placeholder}</option>}
         {visible.map((o) => (
           <option value={String(o.id)} selected={String(o.id) === selected}>
@@ -71,6 +92,25 @@ export function Select({ label, name, options, value, error, placeholder, requir
         ))}
       </select>
       <FieldError message={error} />
+    </label>
+  );
+}
+
+export function Radio({
+  name,
+  value,
+  checked,
+  children,
+}: {
+  name: string;
+  value: string;
+  checked?: boolean;
+  children: Child;
+}) {
+  return (
+    <label class={styles.radio}>
+      <input type="radio" name={name} value={value} checked={checked} />
+      {children}
     </label>
   );
 }
@@ -90,9 +130,7 @@ export function DeleteButton({
       <summary aria-label={label ? "削除" : undefined}>{label ?? "削除"}</summary>
       <form method="post" action={action}>
         <span class={ui.small}>{children ?? "削除しますか？"}</span>
-        <button type="submit" class={styles.danger}>
-          削除する
-        </button>
+        <Button variant="danger">削除する</Button>
       </form>
     </details>
   );

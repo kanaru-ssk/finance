@@ -94,27 +94,3 @@
   color: var(--text-2);
   margin-left: 6px;
 }
-/* <a> をボタンの見た目にする */
-.button {
-  display: inline-block;
-  padding: 6px 14px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-  text-decoration: none;
-}
-.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-text);
-}
-/* <button> をリンクの見た目にする */
-.link {
-  border: 0;
-  background: none;
-  color: var(--accent);
-  padding: 0;
-  text-decoration: underline;
-}

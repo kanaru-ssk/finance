@@ -39,11 +39,11 @@ app/
 └── views/
     ├── layout.tsx
     ├── global.css    # デザイントークンと要素のスタイル
-    ├── components/   # フォーム部品・SVG のグラフなど
+    ├── components/   # UI 部品 (Button・Input・Select など)・SVG のグラフなど
     └── pages/        # ページ (props を受け取って表示するだけ)
 ```
 
-スタイルは CSS Modules で、コンポーネントと同じ場所に `*.module.css` として置く。複数の場所で使うクラスは `components/ui.module.css` にまとめる。CSS は `?inline` で文字列として読み込み、`layout.tsx` が全ページの `<style>` に埋め込む。
+スタイルは CSS Modules で、コンポーネントと同じ場所に `*.module.css` として置く。複数の場所で使うクラスは `components/ui.module.css` にまとめる。input・select・button は要素を直接書かず、`components/` の `Button`・`Input`・`TextInput`・`Select`・`Radio` を使う (高さは `--control-height` でそろえる)。CSS は `?inline` で文字列として読み込み、`layout.tsx` が全ページの `<style>` に埋め込む。
 
 ## database
 

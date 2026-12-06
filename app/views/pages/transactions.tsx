@@ -1,6 +1,7 @@
 import { addMonths } from "../../lib/date.ts";
 import type { Master } from "../../repositories/masters.ts";
 import type { TransactionRow } from "../../repositories/transactions.ts";
+import { Button } from "../components/button.tsx";
 import { Amount } from "../components/amount.tsx";
 import { DeleteButton, Select } from "../components/form.tsx";
 import { Layout } from "../layout.tsx";
@@ -42,9 +43,9 @@ export function TransactionsPage({
           <strong>{month.replace("-", "年")}月</strong>
           <a href={`/transactions${query({ month: addMonths(month, 1), ...filters })}`}>翌月 →</a>
         </div>
-        <a class={`${ui.button} ${ui.primary}`} href="/transactions/new">
+        <Button variant="primary" href="/transactions/new">
           取引を記録
-        </a>
+        </Button>
       </div>
 
       <section>
@@ -64,7 +65,7 @@ export function TransactionsPage({
             value={categoryId}
             placeholder="すべて"
           />
-          <button type="submit">絞り込み</button>
+          <Button>絞り込み</Button>
         </form>
         {rows.length === 0 ? (
           <p class={ui.muted}>この月の取引はありません。</p>
