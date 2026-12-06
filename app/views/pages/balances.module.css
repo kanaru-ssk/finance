@@ -26,10 +26,6 @@
   color: var(--text);
   font-size: 1rem;
 }
-.day {
-  font-weight: normal;
-  font-size: 0.75rem;
-}
 /* 金額全体を押せるようにし、下線は付けない */
 .cellLink {
   color: inherit;

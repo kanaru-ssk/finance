@@ -306,8 +306,6 @@ describe("残高と CSV", () => {
     const yesterday = addDays(todayDate, -1);
     const html = await (await request("/balances")).text();
     expect(html).toContain(todayDate);
-    expect(html).toContain("今日");
-    expect(html).toContain("昨日");
     // 昨日のセルは編集フォームへのリンク、今日のセルはリンクにしない
     expect(html).toContain(`/balances?account_id=${bank}&amp;date=${yesterday}`);
     expect(html).not.toContain(`/balances?account_id=${bank}&amp;date=${todayDate}`);

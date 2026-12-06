@@ -1,5 +1,4 @@
 import type { BalanceTable, Snapshot } from "../../lib/balance.ts";
-import { addDays } from "../../lib/date.ts";
 import type { Master } from "../../repositories/masters.ts";
 import { Amount } from "../components/amount.tsx";
 import { DeleteButton, FormAlert, type FormState, Input } from "../components/form.tsx";
@@ -55,11 +54,7 @@ export function BalancesPage({ today, table, editor }: Props) {
                   <tr>
                     <th>口座</th>
                     {table.dates.map((d) => (
-                      <th class={ui.num}>
-                        {d}
-                        {d === today && <div class={styles.day}>今日</div>}
-                        {d === addDays(today, -1) && <div class={styles.day}>昨日</div>}
-                      </th>
+                      <th class={ui.num}>{d}</th>
                     ))}
                   </tr>
                 </thead>
