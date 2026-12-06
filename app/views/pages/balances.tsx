@@ -48,8 +48,7 @@ export function BalancesPage({ today, table }: Props) {
                           <td
                             class={[
                               ui.num,
-                              cell?.kind === "carried" && styles.carried,
-                              cell?.kind === "computed" && styles.computed,
+                              cell && cell.kind !== "recorded" && styles.unrecorded,
                               !cell && styles.empty,
                             ]
                               .filter(Boolean)

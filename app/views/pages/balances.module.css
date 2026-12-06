@@ -32,13 +32,9 @@
 .cellLink:hover {
   text-decoration: underline;
 }
-/* 記録がなく、直前の記録を引き継いだ残高 */
-.carried {
-  opacity: 0.45;
-}
-/* 記録がなく、記録と取引から計算した残高 (今日・昨日) */
-.computed {
-  font-style: italic;
+/* その日の記録がない残高 (直前の記録を引き継いだもの、記録と取引から計算したもの) */
+.unrecorded {
+  opacity: 0.5;
 }
 /* 最初の記録より前 */
 .empty {
