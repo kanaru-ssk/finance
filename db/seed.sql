@@ -133,14 +133,40 @@ JOIN accounts a ON a.user_id = u.id AND a.name = t.to_account;
 
 DROP TABLE seed_transfers;
 
--- 証券の評価額は取引と合わないので、四半期末ごとに残高を記録する
+-- 残高の記録は、起点の日と直近 9 か月の月末 (n か月前の月初の前日。n = 0 は先月末) の計 10 日分
+-- 証券の評価額は取引と合わないので、毎月末に記録する
 INSERT INTO balance_snapshots (user_id, account_id, date, balance)
 SELECT u.id, a.id, date('now', 'start of month', '-' || q.n || ' months', '-1 day'), q.balance
 FROM users u
 JOIN accounts a ON a.user_id = u.id AND a.name = '証券'
 JOIN (
-  SELECT 9 AS n, 2230000 AS balance UNION ALL
-  SELECT 6, 2310000 UNION ALL
-  SELECT 3, 2520000
+  SELECT 8 AS n, 2230000 AS balance UNION ALL
+  SELECT 7, 2270000 UNION ALL
+  SELECT 6, 2215000 UNION ALL
+  SELECT 5, 2310000 UNION ALL
+  SELECT 4, 2390000 UNION ALL
+  SELECT 3, 2460000 UNION ALL
+  SELECT 2, 2520000 UNION ALL
+  SELECT 1, 2580000 UNION ALL
+  SELECT 0, 2650000
 ) q
+WHERE u.email = 'dev@example.com';
+
+-- 銀行 (利息) と現金 (記録漏れの支出) は、取引から計算した残高との差を少しずつ持たせて記録する。
+-- 計算上の残高 = 起点の記録 + その日までの取引の合計
+INSERT INTO balance_snapshots (user_id, account_id, date, balance)
+SELECT u.id, a.id, x.date,
+       (SELECT s.balance FROM balance_snapshots s WHERE s.account_id = a.id ORDER BY s.date LIMIT 1)
+       + coalesce((SELECT sum(t.amount) FROM transactions t WHERE t.account_id = a.id AND t.date <= x.date), 0)
+       + x.diff
+FROM users u
+JOIN (
+  SELECT '銀行' AS account, date('now', 'start of month', '-8 months', '-1 day') AS date, 1000 AS diff UNION ALL
+  SELECT '銀行', date('now', 'start of month', '-5 months', '-1 day'), 2000 UNION ALL
+  SELECT '銀行', date('now', 'start of month', '-2 months', '-1 day'), 3000 UNION ALL
+  SELECT '現金', date('now', 'start of month', '-7 months', '-1 day'), -1500 UNION ALL
+  SELECT '現金', date('now', 'start of month', '-3 months', '-1 day'), -3000 UNION ALL
+  SELECT '現金', date('now', 'start of month', '-1 day'), -4000
+) x
+JOIN accounts a ON a.user_id = u.id AND a.name = x.account
 WHERE u.email = 'dev@example.com';

@@ -14,6 +14,8 @@
 .history thead th:first-child {
   position: sticky;
   left: 0;
+  /* 薄い表示のセル (opacity) より前面に出す */
+  z-index: 1;
   background: var(--surface);
 }
 .history tbody th {
