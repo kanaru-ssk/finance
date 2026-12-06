@@ -1,16 +1,18 @@
 import type { Child } from "hono/jsx";
 import type { FieldErrors, FormValues } from "../../lib/validation.ts";
+import ui from "./ui.module.css";
+import styles from "./form.module.css";
 
 export type FormState = { values?: FormValues; errors?: FieldErrors };
 
 export function FormAlert({ errors }: { errors?: FieldErrors }) {
   const message = errors?._form;
   if (!message && !(errors && Object.keys(errors).length > 0)) return null;
-  return <div class="alert">{message ?? "入力内容を確認してください"}</div>;
+  return <div class={styles.alert}>{message ?? "入力内容を確認してください"}</div>;
 }
 
 export function FieldError({ message }: { message?: string }) {
-  return message ? <span class="error">{message}</span> : null;
+  return message ? <span class={styles.error}>{message}</span> : null;
 }
 
 type InputProps = {
@@ -76,11 +78,11 @@ export function Select({ label, name, options, value, error, placeholder, requir
 /** JavaScript を使わずに確認を挟む削除ボタン */
 export function DeleteButton({ action, children }: { action: string; children?: Child }) {
   return (
-    <details class="confirm">
+    <details class={styles.confirm}>
       <summary>削除</summary>
       <form method="post" action={action}>
-        <span class="small">{children ?? "削除しますか？"}</span>
-        <button type="submit" class="danger">
+        <span class={ui.small}>{children ?? "削除しますか？"}</span>
+        <button type="submit" class={styles.danger}>
           削除する
         </button>
       </form>

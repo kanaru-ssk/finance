@@ -1,5 +1,6 @@
 import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
+import styles from "./layout.module.css";
 
 const NAV = [
   { href: "/", label: "ダッシュボード" },
@@ -9,6 +10,20 @@ const NAV = [
   { href: "/accounts", label: "口座" },
   { href: "/categories", label: "カテゴリ" },
 ] as const;
+
+/**
+ * ビルドでは styles.ts から読み込む CSS がまとめられ、Workers Assets の /style.css になる。
+ * 開発中はまとめたファイルが無いので、Vite が配信する CSS を styles.ts と同じ順で読み込む
+ */
+const STYLESHEETS = import.meta.env.DEV
+  ? [
+      ...new Set([
+        "./global.css",
+        "./components/ui.module.css",
+        ...Object.keys(import.meta.glob("./**/*.module.css")),
+      ]),
+    ].map((p) => `/app/views/${p.slice("./".length)}`)
+  : ["/style.css"];
 
 type Props = { title: string; path: string; children: Child };
 
@@ -24,15 +39,17 @@ export function Layout({ title, path, children }: Props) {
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <title>{`${title} | finance`}</title>
-          <link rel="stylesheet" href="/style.css" />
+          {STYLESHEETS.map((href) => (
+            <link rel="stylesheet" href={href} />
+          ))}
         </head>
         <body>
-          <header class="site">
-            <div class="inner">
-              <a class="brand" href="/">
+          <header class={styles.header}>
+            <div class={styles.inner}>
+              <a class={styles.brand} href="/">
                 finance
               </a>
-              <nav>
+              <nav class={styles.nav}>
                 {NAV.map((n) => (
                   <a href={n.href} aria-current={n === current ? "page" : undefined}>
                     {n.label}
@@ -41,7 +58,7 @@ export function Layout({ title, path, children }: Props) {
               </nav>
             </div>
           </header>
-          <main>{children}</main>
+          <main class={styles.main}>{children}</main>
         </body>
       </html>
     </>

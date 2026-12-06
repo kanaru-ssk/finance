@@ -1,0 +1,31 @@
+.alert {
+  background: var(--error-bg);
+  color: var(--negative);
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+.error {
+  color: var(--negative);
+  font-size: 0.85rem;
+}
+.confirm {
+  display: inline-block;
+}
+.confirm summary {
+  cursor: pointer;
+  color: var(--negative);
+  list-style: none;
+}
+.confirm summary::-webkit-details-marker {
+  display: none;
+}
+.confirm[open] form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+}
+.danger {
+  color: var(--negative);
+}

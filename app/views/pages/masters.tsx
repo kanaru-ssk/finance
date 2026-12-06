@@ -2,6 +2,7 @@ import type { Master, MasterTable } from "../../repositories/masters.ts";
 import { Amount } from "../components/amount.tsx";
 import { FieldError, FormAlert, type FormState, Input } from "../components/form.tsx";
 import { Layout } from "../layout.tsx";
+import ui from "../components/ui.module.css";
 
 export const MASTER_LABELS: Record<MasterTable, string> = {
   accounts: "口座",
@@ -29,12 +30,12 @@ export function MastersPage({ table, items, balances, create, edit }: Props) {
   return (
     <Layout title={label} path={`/${table}`}>
       <h1>{label}</h1>
-      <p class="muted small">{DESCRIPTIONS[table]}</p>
+      <p class={`${ui.muted} ${ui.small}`}>{DESCRIPTIONS[table]}</p>
 
-      <section class="card">
+      <section class={ui.card}>
         <h2>{label}を追加</h2>
         <FormAlert errors={create?.errors} />
-        <form method="post" action={`/${table}`} class="row">
+        <form method="post" action={`/${table}`} class={ui.row}>
           <Input
             label="名前"
             name="name"
@@ -43,21 +44,21 @@ export function MastersPage({ table, items, balances, create, edit }: Props) {
             required
             maxlength={50}
           />
-          <button type="submit" class="primary">
+          <button type="submit" class={ui.primary}>
             追加
           </button>
         </form>
       </section>
 
-      <section class="card">
+      <section class={ui.card}>
         {items.length === 0 ? (
-          <p class="muted">{label}がまだありません。</p>
+          <p class={ui.muted}>{label}がまだありません。</p>
         ) : (
           <table>
             <thead>
               <tr>
                 <th>名前</th>
-                {balances && <th class="num">現在の残高</th>}
+                {balances && <th class={ui.num}>現在の残高</th>}
                 <th>操作</th>
               </tr>
             </thead>
@@ -65,9 +66,9 @@ export function MastersPage({ table, items, balances, create, edit }: Props) {
               {items.map((item) => {
                 const editing = edit?.id === item.id ? edit : undefined;
                 return (
-                  <tr class={item.disabled_at ? "disabled" : undefined}>
+                  <tr class={item.disabled_at ? ui.disabled : undefined}>
                     <td>
-                      <form method="post" action={`/${table}/${item.id}`} class="row">
+                      <form method="post" action={`/${table}/${item.id}`} class={ui.row}>
                         <input
                           name="name"
                           value={editing?.values?.name ?? item.name}
@@ -77,17 +78,17 @@ export function MastersPage({ table, items, balances, create, edit }: Props) {
                           maxlength={50}
                         />
                         <button type="submit">名前を変更</button>
-                        {item.disabled_at && <span class="badge">無効</span>}
+                        {item.disabled_at && <span class={ui.badge}>無効</span>}
                       </form>
                       <FieldError message={editing?.errors?.name} />
                     </td>
                     {balances && (
-                      <td class="num">
+                      <td class={ui.num}>
                         <Amount value={balances.get(item.id) ?? 0} sign />
                       </td>
                     )}
                     <td>
-                      <div class="actions">
+                      <div class={ui.actions}>
                         {table === "accounts" && (
                           <a href={`/transactions?account_id=${item.id}`}>取引</a>
                         )}
@@ -98,7 +99,7 @@ export function MastersPage({ table, items, balances, create, edit }: Props) {
                           method="post"
                           action={`/${table}/${item.id}/${item.disabled_at ? "enable" : "disable"}`}
                         >
-                          <button type="submit" class="link">
+                          <button type="submit" class={ui.link}>
                             {item.disabled_at ? "有効にする" : "無効にする"}
                           </button>
                         </form>

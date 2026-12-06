@@ -3,6 +3,7 @@ import type { AssetTrend } from "../../services/asset-trend.ts";
 import { Amount } from "../components/amount.tsx";
 import { AssetTrendSection, FlowSection } from "../components/trend.tsx";
 import { Layout } from "../layout.tsx";
+import ui from "../components/ui.module.css";
 
 type Props = {
   year: number;
@@ -37,9 +38,9 @@ export function ReportsPage({ year, months, flows, categories, trend }: Props) {
         <tr>
           <td>{r.name}</td>
           {months.map((m) => (
-            <td class="num">{r.amounts.has(m) ? <Amount value={r.amounts.get(m)!} /> : ""}</td>
+            <td class={ui.num}>{r.amounts.has(m) ? <Amount value={r.amounts.get(m)!} /> : ""}</td>
           ))}
-          <td class="num">
+          <td class={ui.num}>
             <Amount value={r.total} sign />
           </td>
         </tr>
@@ -49,66 +50,66 @@ export function ReportsPage({ year, months, flows, categories, trend }: Props) {
 
   return (
     <Layout title="レポート" path="/reports">
-      <div class="spread">
+      <div class={ui.spread}>
         <h1>レポート</h1>
-        <div class="actions">
-          <a class="button" href="/export/assets.csv">
+        <div class={ui.actions}>
+          <a class={ui.button} href="/export/assets.csv">
             資産推移 CSV
           </a>
-          <a class="button" href="/export/transactions.csv">
+          <a class={ui.button} href="/export/transactions.csv">
             収支 CSV
           </a>
         </div>
       </div>
 
-      <section class="card">
-        <div class="spread">
-          <div class="pager">
+      <section class={ui.card}>
+        <div class={ui.spread}>
+          <div class={ui.pager}>
             <a href={`/reports?year=${year - 1}`}>← {year - 1}年</a>
             <strong>{year}年</strong>
             <a href={`/reports?year=${year + 1}`}>{year + 1}年 →</a>
           </div>
         </div>
-        <div class="stats">
-          <div class="stat">
-            <div class="label">年間の収入</div>
-            <div class="value">
+        <div class={ui.stats}>
+          <div>
+            <div class={ui.statLabel}>年間の収入</div>
+            <div class={ui.statValue}>
               <Amount value={yearIncome} />
             </div>
           </div>
-          <div class="stat">
-            <div class="label">年間の支出</div>
-            <div class="value">
+          <div>
+            <div class={ui.statLabel}>年間の支出</div>
+            <div class={ui.statValue}>
               <Amount value={-yearExpense} />
             </div>
           </div>
-          <div class="stat">
-            <div class="label">年間の収支</div>
-            <div class="value">
+          <div>
+            <div class={ui.statLabel}>年間の収支</div>
+            <div class={ui.statValue}>
               <Amount value={yearIncome + yearExpense} sign />
             </div>
           </div>
         </div>
       </section>
 
-      <section class="card">
+      <section class={ui.card}>
         <h2>月ごとの収支</h2>
         <FlowSection flows={filled} />
       </section>
 
-      <section class="card">
+      <section class={ui.card}>
         <h2>カテゴリ別</h2>
         {rows.length === 0 ? (
-          <p class="muted">この年の収入・支出はありません。</p>
+          <p class={ui.muted}>この年の収入・支出はありません。</p>
         ) : (
           <table>
             <thead>
               <tr>
                 <th>カテゴリ</th>
                 {months.map((m) => (
-                  <th class="num">{Number(m.slice(5))}月</th>
+                  <th class={ui.num}>{Number(m.slice(5))}月</th>
                 ))}
-                <th class="num">合計</th>
+                <th class={ui.num}>合計</th>
               </tr>
             </thead>
             <tbody>
@@ -119,7 +120,7 @@ export function ReportsPage({ year, months, flows, categories, trend }: Props) {
         )}
       </section>
 
-      <section class="card">
+      <section class={ui.card}>
         <h2>純資産の推移 (全期間)</h2>
         <AssetTrendSection trend={trend} />
       </section>
