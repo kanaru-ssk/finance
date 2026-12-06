@@ -24,14 +24,6 @@ export function BalancesPage({ today, table }: Props) {
           </p>
         ) : (
           <>
-            <p class={`${styles.legend} ${ui.muted} ${ui.small}`}>
-              各日の日末の残高です。金額を押すと、その日の残高を記録・編集できます (昨日まで)。
-              <br />
-              <span class={styles.computed}>斜体</span>
-              は記録と取引から計算した残高 (今日・昨日)、
-              <span class={styles.carried}>薄い表示</span>
-              は記録がなく直前の記録を引き継いだ残高です。
-            </p>
             <div class={styles.scroll}>
               <table class={styles.history}>
                 <thead>

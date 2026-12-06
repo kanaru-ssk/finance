@@ -37,44 +37,41 @@ export function TransactionsPage({
   return (
     <Layout title="取引" path="/transactions">
       <div class={ui.spread}>
-        <h1>取引</h1>
+        <div class={ui.pager}>
+          <a href={`/transactions${query({ month: addMonths(month, -1), ...filters })}`}>← 前月</a>
+          <strong>{month.replace("-", "年")}月</strong>
+          <a href={`/transactions${query({ month: addMonths(month, 1), ...filters })}`}>翌月 →</a>
+        </div>
         <a class={`${ui.button} ${ui.primary}`} href="/transactions/new">
           取引を記録
         </a>
       </div>
 
-      <section class={ui.card}>
-        <div class={ui.spread}>
-          <div class={ui.pager}>
-            <a href={`/transactions${query({ month: addMonths(month, -1), ...filters })}`}>
-              ← 前月
-            </a>
-            <strong>{month.replace("-", "年")}月</strong>
-            <a href={`/transactions${query({ month: addMonths(month, 1), ...filters })}`}>翌月 →</a>
-          </div>
-          <form method="get" action="/transactions" class={ui.row}>
-            <input type="hidden" name="month" value={month} />
-            <Select
-              label="口座"
-              name="account_id"
-              options={accounts}
-              value={accountId}
-              placeholder="すべて"
-            />
-            <Select
-              label="カテゴリ"
-              name="category_id"
-              options={categories}
-              value={categoryId}
-              placeholder="すべて"
-            />
-            <button type="submit">絞り込み</button>
-          </form>
-        </div>
+      <section>
+        <form method="get" action="/transactions" class={`${ui.row} ${styles.filter}`}>
+          <input type="hidden" name="month" value={month} />
+          <Select
+            label="口座"
+            name="account_id"
+            options={accounts}
+            value={accountId}
+            placeholder="すべて"
+          />
+          <Select
+            label="カテゴリ"
+            name="category_id"
+            options={categories}
+            value={categoryId}
+            placeholder="すべて"
+          />
+          <button type="submit">絞り込み</button>
+        </form>
         {rows.length === 0 ? (
           <p class={ui.muted}>この月の取引はありません。</p>
         ) : (
-          <TransactionTable rows={rows} />
+          <div class={styles.scroll}>
+            <TransactionTable rows={rows} />
+          </div>
         )}
       </section>
     </Layout>
@@ -116,7 +113,7 @@ export function TransactionTable({
             <td class={styles.wrap}>{r.memo}</td>
             {actions && (
               <td>
-                <div class={ui.actions}>
+                <div class={`${ui.actions} ${styles.rowActions}`}>
                   <a href={`/transactions/${r.id}/edit`}>編集</a>
                   <DeleteButton action={`/transactions/${r.id}/delete`}>
                     {r.transfer_id ? "振替の両方の行を削除しますか？" : undefined}

@@ -9,9 +9,6 @@
 .history {
   direction: ltr;
 }
-.legend {
-  margin: 0 0 12px;
-}
 /* 口座の列は横にスクロールしても見えるようにする */
 .history tbody th,
 .history thead th:first-child {
