@@ -95,7 +95,7 @@ export function BalancesPage({ today, accounts, balances, history, form }: Props
                       {account.name}
                       {account.disabled_at && <span class={ui.badge}>無効</span>}
                     </th>
-                    {cells.map((cell, col) => (
+                    {cells.map((cell) => (
                       <td
                         class={`${ui.num} ${cell && cell.id === undefined ? styles.carried : ""}`}
                       >
