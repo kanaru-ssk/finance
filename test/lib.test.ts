@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { balancesAt, latestSnapshots, snapshotHistory } from "../app/lib/balance.ts";
+import { balancesAt, balanceTable } from "../app/lib/balance.ts";
 import { toCsv } from "../app/lib/csv.ts";
-import { addMonths, monthEnd, monthRange, today } from "../app/lib/date.ts";
+import { addDays, addMonths, monthEnd, monthRange, today } from "../app/lib/date.ts";
 import { snapshotFormSchema } from "../app/schemas/balance-snapshot.ts";
 import { transactionFormSchema } from "../app/schemas/transaction.ts";
 
@@ -40,42 +40,82 @@ describe("balancesAt", () => {
   });
 });
 
-describe("snapshotHistory", () => {
-  it("口座 × 日付 (古い順) の表にし、記録のない日付は直前の記録を引き継ぐ", () => {
-    const accounts = [{ id: 1 }, { id: 2 }, { id: 3 }];
-    const result = snapshotHistory(accounts, [
-      { id: 10, account_id: 1, date: "2026-01-31", balance: 100 },
-      { id: 11, account_id: 2, date: "2026-02-28", balance: -50 },
-      { id: 12, account_id: 1, date: "2026-03-31", balance: 300 },
+describe("balanceTable", () => {
+  const accounts = [
+    { id: 1, disabled_at: null },
+    { id: 2, disabled_at: null },
+    { id: 3, disabled_at: 1 },
+    { id: 4, disabled_at: 1 },
+  ];
+  const snapshots = [
+    { id: 10, account_id: 1, date: "2026-01-31", balance: 100 },
+    { id: 11, account_id: 1, date: "2026-03-31", balance: 300 },
+    { id: 12, account_id: 3, date: "2026-02-28", balance: -50 },
+  ];
+  const computed = {
+    dates: ["2026-04-05", "2026-04-06"],
+    balances: new Map([
+      [1, [310, 320]],
+      [2, [0, 5]],
+      [3, [-50, -50]],
+    ]),
+  };
+
+  it("口座 × 日付 (古い順) の表にし、記録のない日付は直前の記録か計算した残高にする", () => {
+    const result = balanceTable(accounts, snapshots, computed);
+    expect(result.dates).toEqual([
+      "2026-01-31",
+      "2026-02-28",
+      "2026-03-31",
+      "2026-04-05",
+      "2026-04-06",
     ]);
-    expect(result.dates).toEqual(["2026-01-31", "2026-02-28", "2026-03-31"]);
-    expect(result.rows).toEqual([
-      {
-        account: { id: 1 },
-        cells: [{ balance: 100, id: 10 }, { balance: 100 }, { balance: 300, id: 12 }],
-      },
-      { account: { id: 2 }, cells: [null, { balance: -50, id: 11 }, { balance: -50 }] },
+    expect(result.rows.map((r) => [r.account.id, r.cells])).toEqual([
+      [
+        1,
+        [
+          { balance: 100, kind: "recorded", id: 10 },
+          { balance: 100, kind: "carried" },
+          { balance: 300, kind: "recorded", id: 11 },
+          { balance: 310, kind: "computed" },
+          { balance: 320, kind: "computed" },
+        ],
+      ],
+      // 記録のない有効な口座は、計算する日付だけ
+      [2, [null, null, null, { balance: 0, kind: "computed" }, { balance: 5, kind: "computed" }]],
+      [
+        3,
+        [
+          null,
+          { balance: -50, kind: "recorded", id: 12 },
+          { balance: -50, kind: "carried" },
+          { balance: -50, kind: "computed" },
+          { balance: -50, kind: "computed" },
+        ],
+      ],
+      // 記録のない無効な口座 (4) は行にしない
     ]);
   });
 
-  it("記録がなければ空", () => {
-    expect(snapshotHistory([{ id: 1 }], [])).toEqual({ dates: [], rows: [] });
-  });
-});
-
-describe("latestSnapshots", () => {
-  it("口座ごとに、基準日以前で最新の記録の残高を返す", () => {
-    const snapshots = [
-      { account_id: 1, date: "2026-03-31", balance: 300 },
-      { account_id: 1, date: "2026-01-31", balance: 100 },
-      { account_id: 2, date: "2026-04-30", balance: 400 },
-    ];
-    expect(latestSnapshots(snapshots, "2026-03-31")).toEqual(new Map([[1, 300]]));
-    expect(latestSnapshots(snapshots, "2026-02-28")).toEqual(new Map([[1, 100]]));
+  it("計算する日付に記録があれば、記録として扱う", () => {
+    const result = balanceTable(
+      [{ id: 1, disabled_at: null }],
+      [{ id: 20, account_id: 1, date: "2026-04-05", balance: 999 }],
+      computed,
+    );
+    expect(result.rows[0]!.cells).toEqual([
+      { balance: 999, kind: "recorded", id: 20 },
+      { balance: 320, kind: "computed" },
+    ]);
   });
 });
 
 describe("date", () => {
+  it("addDays は月・年をまたいで日付をずらす", () => {
+    expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+  });
+
   it("月の計算", () => {
     expect(monthEnd("2028-02")).toBe("2028-02-29");
     expect(monthEnd("2026-12")).toBe("2026-12-31");
@@ -169,24 +209,14 @@ describe("schemas", () => {
     expect(r.success).toBe(false);
   });
 
-  it("残高フォームは空欄を除き、マイナスも受け付ける", () => {
+  it("残高フォームはマイナスも受け付け、空欄や小数は受け付けない", () => {
     expect(
-      snapshotFormSchema.parse({
-        date: "2026-12-01",
-        balance_1: "-5,000",
-        balance_2: "",
-        balance_3: "0",
-      }),
-    ).toEqual({
-      date: "2026-12-01",
-      entries: [
-        { account_id: 1, balance: -5000 },
-        { account_id: 3, balance: 0 },
-      ],
-    });
-    expect(snapshotFormSchema.safeParse({ date: "2026-12-01", balance_1: "" }).success).toBe(false);
-    expect(snapshotFormSchema.safeParse({ date: "2026-12-01", balance_1: "1.5" }).success).toBe(
-      false,
-    );
+      snapshotFormSchema.parse({ account_id: "1", date: "2026-12-01", balance: "-5,000" }),
+    ).toEqual({ account_id: 1, date: "2026-12-01", balance: -5000 });
+    for (const balance of ["", "1.5"]) {
+      expect(
+        snapshotFormSchema.safeParse({ account_id: "1", date: "2026-12-01", balance }).success,
+      ).toBe(false);
+    }
   });
 });

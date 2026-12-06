@@ -3,27 +3,19 @@ import type { SnapshotInput } from "../schemas/balance-snapshot.ts";
 
 export type SnapshotRow = Snapshot & { id: number };
 
-export async function listSnapshots(db: D1Database, userId: number): Promise<SnapshotRow[]> {
-  const { results } = await db
-    .prepare("SELECT id, account_id, date, balance FROM balance_snapshots WHERE user_id = ?")
-    .bind(userId)
-    .all<SnapshotRow>();
-  return results;
-}
-
 /** 同じ口座・日付の記録があれば上書きする */
-export async function upsertSnapshots(
+export async function upsertSnapshot(
   db: D1Database,
   userId: number,
   input: SnapshotInput,
 ): Promise<void> {
-  const upsert = db.prepare(
-    `INSERT INTO balance_snapshots (user_id, account_id, date, balance) VALUES (?, ?, ?, ?)
-     ON CONFLICT (account_id, date) DO UPDATE SET balance = excluded.balance, updated_at = unixepoch()`,
-  );
-  await db.batch(
-    input.entries.map((e) => upsert.bind(userId, e.account_id, input.date, e.balance)),
-  );
+  await db
+    .prepare(
+      `INSERT INTO balance_snapshots (user_id, account_id, date, balance) VALUES (?, ?, ?, ?)
+       ON CONFLICT (account_id, date) DO UPDATE SET balance = excluded.balance, updated_at = unixepoch()`,
+    )
+    .bind(userId, input.account_id, input.date, input.balance)
+    .run();
 }
 
 export async function deleteSnapshot(db: D1Database, userId: number, id: number): Promise<void> {
@@ -37,8 +29,8 @@ export async function deleteSnapshot(db: D1Database, userId: number, id: number)
 export async function loadBalanceSources(
   db: D1Database,
   userId: number,
-): Promise<{ dailyTotals: DailyTotal[]; snapshots: Snapshot[] }> {
-  const [totals, snapshots] = await db.batch<DailyTotal | Snapshot>([
+): Promise<{ dailyTotals: DailyTotal[]; snapshots: SnapshotRow[] }> {
+  const [totals, snapshots] = await db.batch<DailyTotal | SnapshotRow>([
     db
       .prepare(
         `SELECT account_id, date, sum(amount) AS amount FROM transactions
@@ -46,11 +38,11 @@ export async function loadBalanceSources(
       )
       .bind(userId),
     db
-      .prepare("SELECT account_id, date, balance FROM balance_snapshots WHERE user_id = ?")
+      .prepare("SELECT id, account_id, date, balance FROM balance_snapshots WHERE user_id = ?")
       .bind(userId),
   ]);
   return {
     dailyTotals: totals!.results as DailyTotal[],
-    snapshots: snapshots!.results as Snapshot[],
+    snapshots: snapshots!.results as SnapshotRow[],
   };
 }

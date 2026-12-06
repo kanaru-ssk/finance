@@ -9,6 +9,9 @@
 .history {
   direction: ltr;
 }
+.legend {
+  margin: 0 0 12px;
+}
 /* 口座の列は横にスクロールしても見えるようにする */
 .history tbody th,
 .history thead th:first-child {
@@ -23,10 +26,32 @@
   color: var(--text);
   font-size: 1rem;
 }
-.history td details {
-  margin-left: 6px;
+.day {
+  font-weight: normal;
+  font-size: 0.75rem;
+}
+/* 金額全体を押せるようにし、下線は付けない */
+.cellLink {
+  color: inherit;
+  text-decoration: none;
+}
+.cellLink:hover {
+  text-decoration: underline;
 }
 /* 記録がなく、直前の記録を引き継いだ残高 */
 .carried {
   opacity: 0.45;
+}
+/* 記録がなく、記録と取引から計算した残高 (今日・昨日) */
+.computed {
+  font-style: italic;
+}
+/* 最初の記録より前 */
+.empty {
+  color: var(--text-2);
+}
+/* 編集中のセル */
+.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }

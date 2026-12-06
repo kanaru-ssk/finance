@@ -1,81 +1,93 @@
-import { latestSnapshots, snapshotHistory } from "../lib/balance.ts";
-import { today } from "../lib/date.ts";
-import {
-  type FieldErrors,
-  type FormValues,
-  parseForm,
-  parseOrUndefined,
-} from "../lib/validation.ts";
+import { balancesAt, balanceTable } from "../lib/balance.ts";
+import { addDays, today as todayJst } from "../lib/date.ts";
+import { parseForm, parseOrUndefined } from "../lib/validation.ts";
 import {
   deleteSnapshot,
-  listSnapshots,
-  type SnapshotRow,
-  upsertSnapshots,
+  loadBalanceSources,
+  upsertSnapshot,
 } from "../repositories/balance-snapshots.ts";
+import { listMasters } from "../repositories/masters.ts";
 import { snapshotFormSchema } from "../schemas/balance-snapshot.ts";
-import { idSchema } from "../schemas/common.ts";
-import { balancesOn } from "../services/asset-trend.ts";
+import { dateSchema, idSchema } from "../schemas/common.ts";
 import type { AppContext } from "../types.ts";
 import type { FormState } from "../views/components/form.tsx";
-import { BalancesPage } from "../views/pages/balances.tsx";
+import { BalancesPage, type BalanceEditor } from "../views/pages/balances.tsx";
 
-/** 日付は今日、各口座の残高は直前の記録 (記録のない口座は空欄) */
-function initialValues(date: string, snapshots: SnapshotRow[]): FormValues {
-  const values: FormValues = { date };
-  for (const [accountId, balance] of latestSnapshots(snapshots, date)) {
-    values[`balance_${accountId}`] = String(balance);
-  }
-  return values;
-}
+type EditRequest = { accountId: number; date: string; form?: FormState };
 
-async function render(c: AppContext, form?: FormState) {
-  const date = today();
-  const [{ accounts, balances }, snapshots] = await Promise.all([
-    balancesOn(c.env.DB, c.var.user.id, date),
-    listSnapshots(c.env.DB, c.var.user.id),
+/**
+ * 残高の表。今日・昨日の列は記録と取引から計算する。
+ * edit を渡すと、その口座・日付の編集フォームも表示する (今日以降は編集できない)
+ */
+async function render(c: AppContext, edit?: EditRequest) {
+  const db = c.env.DB;
+  const userId = c.var.user.id;
+  const today = todayJst();
+  const yesterday = addDays(today, -1);
+  const [accounts, { dailyTotals, snapshots }] = await Promise.all([
+    listMasters(db, "accounts", userId),
+    loadBalanceSources(db, userId),
   ]);
-  return (
-    <BalancesPage
-      today={date}
-      accounts={accounts}
-      balances={balances}
-      history={snapshotHistory(accounts, snapshots)}
-      form={form ?? { values: initialValues(date, snapshots) }}
-    />
-  );
+  const computedDates = [yesterday, today];
+  const table = balanceTable(accounts, snapshots, {
+    dates: computedDates,
+    balances: balancesAt(
+      accounts.map((a) => a.id),
+      dailyTotals,
+      snapshots,
+      computedDates,
+    ),
+  });
+
+  let editor: BalanceEditor | undefined;
+  const account = edit && accounts.find((a) => a.id === edit.accountId);
+  if (edit && account && edit.date < today) {
+    const record = snapshots.find((s) => s.account_id === account.id && s.date === edit.date);
+    // その日の記録を除き、直前の記録と取引から計算した残高 (記録と見比べる目安)
+    const others = snapshots.filter((s) => s !== record);
+    const calculated = balancesAt([account.id], dailyTotals, others, [edit.date]).get(
+      account.id,
+    )![0]!;
+    editor = {
+      account,
+      date: edit.date,
+      record,
+      calculated,
+      form: edit.form ?? { values: { balance: String(record?.balance ?? calculated) } },
+    };
+  }
+
+  return <BalancesPage today={today} table={table} editor={editor} />;
 }
 
-/** GET /balances */
+/** GET /balances (?account_id=&date= でその口座・日付の編集フォームを開く) */
 export async function showBalances(c: AppContext) {
-  return c.html(await render(c));
+  const accountId = parseOrUndefined(idSchema, c.req.query("account_id"));
+  const date = parseOrUndefined(dateSchema, c.req.query("date"));
+  const edit = accountId !== undefined && date !== undefined ? { accountId, date } : undefined;
+  return c.html(await render(c, edit));
 }
 
-/** POST /balances */
-export async function recordBalances(c: AppContext) {
+/** POST /balances (1つの口座・日付の残高を記録する。同じ口座・日付は上書き) */
+export async function recordBalance(c: AppContext) {
   const userId = c.var.user.id;
   const form = await parseForm(c.req.raw, snapshotFormSchema);
+  const accountId = parseOrUndefined(idSchema, form.values.account_id);
+  const date = parseOrUndefined(dateSchema, form.values.date);
+  if (accountId === undefined || date === undefined) {
+    return c.text("Bad Request", 400);
+  }
+  // フォームを出さない今日以降と、自分の有効な口座以外には記録できない
+  const accounts = await listMasters(c.env.DB, "accounts", userId);
+  const account = accounts.find((a) => a.id === accountId);
+  if (!account) return c.notFound();
+  if (account.disabled_at || date >= todayJst()) {
+    return c.text("この口座・日付には記録できません", 400);
+  }
   if (!form.success) {
-    return c.html(await render(c, form), 422);
+    return c.html(await render(c, { accountId, date, form }), 422);
   }
-  // 自分の有効な口座だけ記録できる
-  const { accounts } = await balancesOn(c.env.DB, userId, form.data.date);
-  const active = new Set(accounts.filter((a) => !a.disabled_at).map((a) => a.id));
-  const errors: FieldErrors = {};
-  for (const e of form.data.entries) {
-    if (!active.has(e.account_id)) errors[`balance_${e.account_id}`] = "この口座には記録できません";
-  }
-  if (Object.keys(errors).length > 0) {
-    errors._form = "記録できない口座が含まれています";
-    return c.html(await render(c, { values: form.values, errors }), 422);
-  }
-  // 直前の記録と同じ残高は記録しない (変えた口座だけ記録する)
-  const previous = latestSnapshots(await listSnapshots(c.env.DB, userId), form.data.date);
-  const entries = form.data.entries.filter((e) => previous.get(e.account_id) !== e.balance);
-  if (entries.length === 0) {
-    const errors = { _form: "直前の記録から変わった残高がありません" };
-    return c.html(await render(c, { values: form.values, errors }), 422);
-  }
-  await upsertSnapshots(c.env.DB, userId, { date: form.data.date, entries });
+  await upsertSnapshot(c.env.DB, userId, form.data);
   return c.redirect("/balances", 303);
 }
 
