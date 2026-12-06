@@ -8,12 +8,10 @@ import { createMaster, renameMaster, setMasterDisabled, showMasters } from "./ha
 import { showReports } from "./handlers/reports.tsx";
 import {
   createTransaction,
-  createTransfer,
   deleteTransaction,
   editTransaction,
   listTransactions,
   newTransaction,
-  newTransfer,
   updateTransaction,
 } from "./handlers/transactions.tsx";
 import { auth } from "./middleware/auth.ts";
@@ -38,12 +36,10 @@ app.use(auth);
 // ダッシュボード
 app.get("/", showDashboard);
 
-// 取引 (収入・支出・振替)
+// 取引 (収入・支出・振替を同じフォームで記録する)
 app.get("/transactions", listTransactions);
 app.get("/transactions/new", newTransaction);
 app.post("/transactions", createTransaction);
-app.get("/transfers/new", newTransfer);
-app.post("/transfers", createTransfer);
 app.get("/transactions/:id/edit", editTransaction);
 app.post("/transactions/:id", updateTransaction);
 app.post("/transactions/:id/delete", deleteTransaction);

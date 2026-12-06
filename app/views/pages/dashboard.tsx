@@ -28,10 +28,7 @@ export function DashboardPage({ today, trend, flows, thisMonth, recent }: Props)
         <h1>ダッシュボード</h1>
         <div class={ui.actions}>
           <a class={`${ui.button} ${ui.primary}`} href="/transactions/new">
-            収入・支出を記録
-          </a>
-          <a class={ui.button} href="/transfers/new">
-            振替を記録
+            取引を記録
           </a>
           <a class={ui.button} href="/balances">
             残高を記録

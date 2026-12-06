@@ -43,10 +43,7 @@ export function TransactionsPage({
         <h1>取引</h1>
         <div class={ui.actions}>
           <a class={`${ui.button} ${ui.primary}`} href="/transactions/new">
-            収入・支出を記録
-          </a>
-          <a class={ui.button} href="/transfers/new">
-            振替を記録
+            取引を記録
           </a>
           <a class={ui.button} href="/export/transactions.csv">
             CSV ダウンロード

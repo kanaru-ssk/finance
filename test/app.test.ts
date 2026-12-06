@@ -17,7 +17,6 @@ describe("ページ", () => {
     "/",
     "/transactions",
     "/transactions/new",
-    "/transfers/new",
     "/balances",
     "/reports",
     "/accounts",
@@ -160,10 +159,11 @@ describe("取引", () => {
   it("振替は 2 行で記録し、編集・削除は両方に反映する", async () => {
     const bank = await idOf("accounts", "銀行");
     const card = await idOf("accounts", "カード");
-    const res = await post("/transfers", {
+    const res = await post("/transactions", {
+      kind: "transfer",
       date: "2026-01-27",
       amount: "30000",
-      from_account_id: String(bank),
+      account_id: String(bank),
       to_account_id: String(card),
       memo: "カード引き落とし",
     });
@@ -181,10 +181,13 @@ describe("取引", () => {
     const inbound = rows.results[1]!;
     const edit = await (await request(`/transactions/${inbound.id}/edit`)).text();
     expect(edit).toContain("振替を編集");
+    expect(edit).toContain(`name="account_id"`);
+    expect(edit).not.toContain(`name="category_id"`);
     await post(`/transactions/${inbound.id}`, {
+      kind: "transfer",
       date: "2026-01-28",
       amount: "25000",
-      from_account_id: String(bank),
+      account_id: String(bank),
       to_account_id: String(card),
       memo: "カード引き落とし",
     });
@@ -194,6 +197,17 @@ describe("取引", () => {
       .bind(inbound.transfer_id)
       .first();
     expect(sums).toEqual({ total: 0, dates: 1, date: "2026-01-28" });
+
+    // 編集で収入・支出に変えることはできない
+    const changed = await post(`/transactions/${inbound.id}`, {
+      kind: "expense",
+      date: "2026-01-28",
+      amount: "25000",
+      account_id: String(bank),
+      category_id: String(await idOf("categories", "食費")),
+    });
+    expect(changed.status).toBe(422);
+    expect(await changed.text()).toContain("収入・支出と振替は相互に変更できません");
 
     await post(`/transactions/${inbound.id}/delete`);
     expect(
@@ -206,14 +220,21 @@ describe("取引", () => {
 
   it("振替元と振替先が同じならエラー", async () => {
     const bank = String(await idOf("accounts", "銀行"));
-    const res = await post("/transfers", {
+    const res = await post("/transactions", {
+      kind: "transfer",
       date: "2026-01-27",
       amount: "100",
-      from_account_id: bank,
+      account_id: bank,
       to_account_id: bank,
     });
     expect(res.status).toBe(422);
     expect(await res.text()).toContain("振替元と振替先には別の口座を選んでください");
+  });
+
+  it("種別がなければエラー", async () => {
+    const res = await post("/transactions", { date: "2026-01-27", amount: "100" });
+    expect(res.status).toBe(422);
+    expect(await res.text()).toContain("支出・収入・振替のいずれかを選んでください");
   });
 });
 
