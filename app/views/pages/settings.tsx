@@ -3,6 +3,7 @@ import { Button } from "../components/button.tsx";
 import { FieldError, FormAlert, type FormState, Input, TextInput } from "../components/form.tsx";
 import { Layout } from "../layout.tsx";
 import ui from "../components/ui.module.css";
+import styles from "./settings.module.css";
 
 const LABELS: Record<MasterTable, string> = {
   accounts: "口座",
@@ -83,7 +84,11 @@ function MasterSection({
               return (
                 <tr class={item.disabled_at ? ui.disabled : undefined}>
                   <td>
-                    <form method="post" action={`/${table}/${item.id}`} class={ui.row}>
+                    <form
+                      method="post"
+                      action={`/${table}/${item.id}`}
+                      class={`${ui.row} ${styles.nameForm}`}
+                    >
                       <TextInput
                         name="name"
                         value={editing?.values?.name ?? item.name}
