@@ -1,3 +1,37 @@
+/* ラベル + 入力欄 + エラー */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+/* input・select。button と同じ高さにそろえる */
+.control {
+  height: var(--control-height);
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: normal;
+  min-width: 0;
+}
+.control[aria-invalid="true"] {
+  border-color: var(--negative);
+}
+.radio {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  cursor: pointer;
+}
+.radio input {
+  margin: 0;
+}
 .alert {
   background: var(--error-bg);
   color: var(--negative);
@@ -25,7 +59,4 @@
   gap: 6px;
   align-items: center;
   margin-top: 4px;
-}
-.danger {
-  color: var(--negative);
 }

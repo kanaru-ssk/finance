@@ -1,6 +1,7 @@
 import type { CategoryMonthly, MonthlyFlow } from "../../repositories/reports.ts";
 import type { TransactionRow } from "../../repositories/transactions.ts";
 import type { AssetTrend } from "../../services/asset-trend.ts";
+import { Button } from "../components/button.tsx";
 import { Amount } from "../components/amount.tsx";
 import { AssetTrendSection, FlowSection } from "../components/trend.tsx";
 import { Layout } from "../layout.tsx";
@@ -41,12 +42,10 @@ export function DashboardPage({
       <div class={ui.spread}>
         <h1>ダッシュボード</h1>
         <div class={ui.actions}>
-          <a class={`${ui.button} ${ui.primary}`} href="/transactions/new">
+          <Button variant="primary" href="/transactions/new">
             取引を記録
-          </a>
-          <a class={ui.button} href="/balances">
-            残高を記録
-          </a>
+          </Button>
+          <Button href="/balances">残高を記録</Button>
         </div>
       </div>
 

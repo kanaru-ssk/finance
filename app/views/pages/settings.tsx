@@ -1,5 +1,6 @@
 import type { Master, MasterTable } from "../../repositories/masters.ts";
-import { FieldError, FormAlert, type FormState, Input } from "../components/form.tsx";
+import { Button } from "../components/button.tsx";
+import { FieldError, FormAlert, type FormState, Input, TextInput } from "../components/form.tsx";
 import { Layout } from "../layout.tsx";
 import ui from "../components/ui.module.css";
 
@@ -64,9 +65,7 @@ function MasterSection({
           required
           maxlength={50}
         />
-        <button type="submit" class={ui.primary}>
-          追加
-        </button>
+        <Button variant="primary">追加</Button>
       </form>
       {items.length === 0 ? (
         <p class={ui.muted}>{label}がまだありません。</p>
@@ -85,15 +84,15 @@ function MasterSection({
                 <tr class={item.disabled_at ? ui.disabled : undefined}>
                   <td>
                     <form method="post" action={`/${table}/${item.id}`} class={ui.row}>
-                      <input
+                      <TextInput
                         name="name"
                         value={editing?.values?.name ?? item.name}
                         aria-label={`${item.name}の名前`}
-                        aria-invalid={editing?.errors?.name ? "true" : undefined}
+                        invalid={!!editing?.errors?.name}
                         required
                         maxlength={50}
                       />
-                      <button type="submit">名前を変更</button>
+                      <Button>名前を変更</Button>
                       {item.disabled_at && <span class={ui.badge}>無効</span>}
                     </form>
                     <FieldError message={editing?.errors?.name} />
@@ -109,9 +108,9 @@ function MasterSection({
                         method="post"
                         action={`/${table}/${item.id}/${item.disabled_at ? "enable" : "disable"}`}
                       >
-                        <button type="submit" class={ui.link}>
+                        <Button variant="text">
                           {item.disabled_at ? "有効にする" : "無効にする"}
-                        </button>
+                        </Button>
                       </form>
                     </div>
                   </td>

@@ -1,6 +1,7 @@
 import type { Snapshot } from "../../lib/balance.ts";
 import type { Master } from "../../repositories/masters.ts";
 import { Amount } from "../components/amount.tsx";
+import { Button } from "../components/button.tsx";
 import { DeleteButton, FormAlert, type FormState, Input } from "../components/form.tsx";
 import { Layout } from "../layout.tsx";
 import ui from "../components/ui.module.css";
@@ -63,10 +64,8 @@ export function BalanceEditPage({ account, date, record, calculated, form }: Pro
                 required
               />
               <div class={ui.actions}>
-                <button type="submit" class={ui.primary}>
-                  保存
-                </button>
-                <a href="/balances">キャンセル</a>
+                <Button variant="primary">保存</Button>
+                <Button href="/balances">キャンセル</Button>
               </div>
             </form>
           </>

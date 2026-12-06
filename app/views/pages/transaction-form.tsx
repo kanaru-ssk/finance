@@ -1,5 +1,13 @@
 import type { Master } from "../../repositories/masters.ts";
-import { FieldError, FormAlert, type FormState, Input, Select } from "../components/form.tsx";
+import { Button } from "../components/button.tsx";
+import {
+  FieldError,
+  FormAlert,
+  type FormState,
+  Input,
+  Radio,
+  Select,
+} from "../components/form.tsx";
 import { Layout } from "../layout.tsx";
 import ui from "../components/ui.module.css";
 import styles from "./transaction-form.module.css";
@@ -39,10 +47,9 @@ export function TransactionFormPage({
   const activeCategories = categories.filter((c) => !c.disabled_at).length;
 
   const radio = (value: string, label: string) => (
-    <label class={styles.inline}>
-      <input type="radio" name="kind" value={value} checked={kind === value} />
+    <Radio name="kind" value={value} checked={kind === value}>
       {label}
-    </label>
+    </Radio>
   );
 
   return (
@@ -153,10 +160,8 @@ export function TransactionFormPage({
                 maxlength={200}
               />
               <div class={ui.actions}>
-                <button type="submit" class={ui.primary}>
-                  保存
-                </button>
-                <a href="/transactions">キャンセル</a>
+                <Button variant="primary">保存</Button>
+                <Button href="/transactions">キャンセル</Button>
               </div>
             </form>
           </>
