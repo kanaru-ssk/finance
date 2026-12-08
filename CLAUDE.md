@@ -1,4 +1,4 @@
-# AGENTS.md
+# CLAUDE.md
 
 構成と設計方針は [README.md](README.md) を参照。
 
