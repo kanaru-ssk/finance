@@ -1,6 +1,13 @@
 import { z } from "zod";
+import { orNotFound } from "../lib/validation.ts";
 
 export const idSchema = z.coerce.number().int().positive();
+
+/** パスの :id (defineHandler の param)。不正なら 404 */
+export const idParam = orNotFound(z.object({ id: idSchema }));
+
+/** クエリ文字列の任意の項目。不正な値は指定がないものとして扱う */
+export const optionalQuery = <S extends z.ZodType>(schema: S) => schema.optional().catch(undefined);
 
 export const dateSchema = z.iso.date({ error: "日付を正しく入力してください" });
 

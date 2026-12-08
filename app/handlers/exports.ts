@@ -1,19 +1,19 @@
+import { defineHandler } from "../factory.ts";
 import { csvResponse, toCsv } from "../lib/csv.ts";
 import { today } from "../lib/date.ts";
 import { listAllTransactions } from "../repositories/transactions.ts";
 import { assetTrend } from "../services/asset-trend.ts";
-import type { AppContext } from "../types.ts";
 
 /** 資産推移: 全期間の月末 (当月は今日) 時点の口座別残高と合計 */
-export async function exportAssets(c: AppContext) {
+export const exportAssets = defineHandler(async (c) => {
   const trend = await assetTrend(c.env.DB, c.var.user.id);
   const header = ["月", "基準日", ...trend.accounts.map((a) => a.name), "合計"];
   const rows = trend.points.map((p) => [p.month, p.date, ...p.balances, p.total]);
   return csvResponse(`assets-${today()}.csv`, toCsv(header, rows));
-}
+});
 
 /** 収支: 全取引 (振替を含む) */
-export async function exportTransactions(c: AppContext) {
+export const exportTransactions = defineHandler(async (c) => {
   const rows = await listAllTransactions(c.env.DB, c.var.user.id);
   const header = [
     "ID",
@@ -38,4 +38,4 @@ export async function exportTransactions(c: AppContext) {
     r.memo,
   ]);
   return csvResponse(`transactions-${today()}.csv`, toCsv(header, body));
-}
+});

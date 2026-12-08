@@ -364,3 +364,28 @@ describe("残高と CSV", () => {
     expect(html).toContain("¥300,000");
   });
 });
+
+describe("不正なパス・クエリ", () => {
+  it.each([
+    "/transactions/abc/edit",
+    "/transactions/0/edit",
+    "/balances/edit",
+    "/balances/edit?account_id=1&date=2026-13-01",
+  ])("GET %s は 404", async (path) => {
+    expect((await request(path)).status).toBe(404);
+  });
+
+  it.each(["/accounts/abc", "/categories/0/disable", "/balances/abc/delete"])(
+    "POST %s は 404",
+    async (path) => {
+      expect((await post(path, { name: "x" })).status).toBe(404);
+    },
+  );
+
+  it.each(["/transactions?month=2026-13&account_id=x", "/?year=abc"])(
+    "不正なクエリは指定がないものとして %s を表示する",
+    async (path) => {
+      expect((await request(path)).status).toBe(200);
+    },
+  );
+});
