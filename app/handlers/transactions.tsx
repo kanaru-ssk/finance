@@ -1,14 +1,11 @@
+import { z } from "zod";
+import { defineHandler } from "../factory.ts";
 import { monthEnd, today, toMonth } from "../lib/date.ts";
-import {
-  type FieldErrors,
-  type FormValues,
-  parseForm,
-  parseOrUndefined,
-} from "../lib/validation.ts";
+import { type FieldErrors, type FormValues, form } from "../lib/validation.ts";
 import { type Master, listMasters } from "../repositories/masters.ts";
 import * as transactions from "../repositories/transactions.ts";
 import type { TransactionRow } from "../repositories/transactions.ts";
-import { idSchema, monthSchema } from "../schemas/common.ts";
+import { idParam, idSchema, monthSchema, optionalQuery } from "../schemas/common.ts";
 import { type TransactionFormOutput, transactionFormSchema } from "../schemas/transaction.ts";
 import type { AppContext } from "../types.ts";
 import type { FormState } from "../views/components/form.tsx";
@@ -23,10 +20,9 @@ async function loadMasters(c: AppContext) {
   return { accounts, categories };
 }
 
-/** パスの :id の取引が自分のものなら返す */
-async function findOwned(c: AppContext) {
-  const id = parseOrUndefined(idSchema, c.req.param("id"));
-  return id === undefined ? null : transactions.findTransaction(c.env.DB, c.var.user.id, id);
+/** :id の取引が自分のものなら返す */
+function findOwned(c: AppContext, id: number) {
+  return transactions.findTransaction(c.env.DB, c.var.user.id, id);
 }
 
 /**
@@ -112,11 +108,18 @@ async function save(c: AppContext, form: TransactionFormOutput, row?: Transactio
   }
 }
 
+const listQuery = z.object({
+  month: optionalQuery(monthSchema),
+  account_id: optionalQuery(idSchema),
+  category_id: optionalQuery(idSchema),
+});
+
+const transactionForm = form(transactionFormSchema);
+
 /** GET /transactions */
-export async function listTransactions(c: AppContext) {
-  const month = parseOrUndefined(monthSchema, c.req.query("month")) ?? toMonth(today());
-  const accountId = parseOrUndefined(idSchema, c.req.query("account_id"));
-  const categoryId = parseOrUndefined(idSchema, c.req.query("category_id"));
+export const listTransactions = defineHandler({ query: listQuery })(async (c, { query }) => {
+  const month = query.month ?? toMonth(today());
+  const { account_id: accountId, category_id: categoryId } = query;
   const [{ accounts, categories }, rows] = await Promise.all([
     loadMasters(c),
     transactions.listTransactions(c.env.DB, c.var.user.id, {
@@ -126,7 +129,7 @@ export async function listTransactions(c: AppContext) {
       categoryId,
     }),
   ]);
-  return c.html(
+  return (
     <TransactionsPage
       month={month}
       rows={rows}
@@ -134,22 +137,19 @@ export async function listTransactions(c: AppContext) {
       categories={categories}
       accountId={accountId}
       categoryId={categoryId}
-    />,
+    />
   );
-}
+});
 
 /** GET /transactions/new */
-export async function newTransaction(c: AppContext) {
+export const newTransaction = defineHandler(async (c) => {
   const masters = await loadMasters(c);
-  return c.html(
-    <TransactionFormPage action="/transactions" {...masters} values={{ date: today() }} />,
-  );
-}
+  return <TransactionFormPage action="/transactions" {...masters} values={{ date: today() }} />;
+});
 
 /** POST /transactions (収入・支出・振替) */
-export async function createTransaction(c: AppContext) {
+export const createTransaction = defineHandler({ form: transactionForm })(async (c, { form }) => {
   const masters = await loadMasters(c);
-  const form = await parseForm(c.req.raw, transactionFormSchema);
   const errors: FieldErrors = form.success ? {} : form.errors;
   if (form.success) {
     checkSelections(errors, form.data, masters);
@@ -158,16 +158,11 @@ export async function createTransaction(c: AppContext) {
       return c.redirect(listUrl(form.data.input.date), 303);
     }
   }
-  return c.html(
-    <TransactionFormPage
-      action="/transactions"
-      {...masters}
-      values={form.values}
-      errors={errors}
-    />,
-    422,
+  c.status(422);
+  return (
+    <TransactionFormPage action="/transactions" {...masters} values={form.values} errors={errors} />
   );
-}
+});
 
 /** 編集フォーム。種別 (収入・支出か振替か) は変えられない */
 async function renderEdit(c: AppContext, row: TransactionRow, form?: FormState) {
@@ -185,18 +180,20 @@ async function renderEdit(c: AppContext, row: TransactionRow, form?: FormState) 
 }
 
 /** GET /transactions/:id/edit */
-export async function editTransaction(c: AppContext) {
-  const row = await findOwned(c);
+export const editTransaction = defineHandler({ param: idParam })(async (c, { param }) => {
+  const row = await findOwned(c, param.id);
   if (!row) return c.notFound();
-  return c.html(await renderEdit(c, row));
-}
+  return renderEdit(c, row);
+});
 
 /** POST /transactions/:id */
-export async function updateTransaction(c: AppContext) {
-  const row = await findOwned(c);
+export const updateTransaction = defineHandler({ param: idParam, form: transactionForm })(async (
+  c,
+  { param, form },
+) => {
+  const row = await findOwned(c, param.id);
   if (!row) return c.notFound();
   const masters = await loadMasters(c);
-  const form = await parseForm(c.req.raw, transactionFormSchema);
   const errors: FieldErrors = form.success ? {} : form.errors;
   if (form.success) {
     if ((form.data.type === "transfer") !== Boolean(row.transfer_id)) {
@@ -210,13 +207,14 @@ export async function updateTransaction(c: AppContext) {
       return c.redirect(listUrl(form.data.input.date), 303);
     }
   }
-  return c.html(await renderEdit(c, row, { values: form.values, errors }), 422);
-}
+  c.status(422);
+  return renderEdit(c, row, { values: form.values, errors });
+});
 
 /** POST /transactions/:id/delete (振替は両側を削除する) */
-export async function deleteTransaction(c: AppContext) {
-  const row = await findOwned(c);
+export const deleteTransaction = defineHandler({ param: idParam })(async (c, { param }) => {
+  const row = await findOwned(c, param.id);
   if (!row) return c.notFound();
   await transactions.deleteTransaction(c.env.DB, c.var.user.id, row);
   return c.redirect(listUrl(row.date), 303);
-}
+});

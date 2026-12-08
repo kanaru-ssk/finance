@@ -1,6 +1,8 @@
+import { z } from "zod";
+import { defineHandler } from "../factory.ts";
 import { balancesAt, balanceTable } from "../lib/balance.ts";
 import { addDays, today as todayJst } from "../lib/date.ts";
-import { parseForm, parseOrUndefined } from "../lib/validation.ts";
+import { form, orNotFound, parseOrUndefined } from "../lib/validation.ts";
 import {
   deleteSnapshot,
   loadBalanceSources,
@@ -8,14 +10,14 @@ import {
 } from "../repositories/balance-snapshots.ts";
 import { listMasters } from "../repositories/masters.ts";
 import { snapshotFormSchema } from "../schemas/balance-snapshot.ts";
-import { dateSchema, idSchema } from "../schemas/common.ts";
+import { dateSchema, idParam, idSchema } from "../schemas/common.ts";
 import type { AppContext } from "../types.ts";
 import type { FormState } from "../views/components/form.tsx";
 import { BalanceEditPage } from "../views/pages/balance-edit.tsx";
 import { BalancesPage } from "../views/pages/balances.tsx";
 
 /** GET /balances (口座 × 日付の残高の表。今日・昨日の列は記録と取引から計算する) */
-export async function showBalances(c: AppContext) {
+export const showBalances = defineHandler(async (c) => {
   const db = c.env.DB;
   const userId = c.var.user.id;
   const today = todayJst();
@@ -30,10 +32,10 @@ export async function showBalances(c: AppContext) {
     snapshots,
     dates,
   );
-  return c.html(
-    <BalancesPage today={today} table={balanceTable(accounts, snapshots, { dates, balances })} />,
+  return (
+    <BalancesPage today={today} table={balanceTable(accounts, snapshots, { dates, balances })} />
   );
-}
+});
 
 /**
  * 1つの口座・日付の残高の編集ページ。自分の口座でないか、今日以降なら null
@@ -64,17 +66,19 @@ async function renderEdit(c: AppContext, accountId: number, date: string, form?:
 }
 
 /** GET /balances/edit?account_id=&date= */
-export async function editBalance(c: AppContext) {
-  const accountId = parseOrUndefined(idSchema, c.req.query("account_id"));
-  const date = parseOrUndefined(dateSchema, c.req.query("date"));
-  if (accountId === undefined || date === undefined) return c.notFound();
-  const page = await renderEdit(c, accountId, date);
-  return page ? c.html(page) : c.notFound();
-}
+export const editBalance = defineHandler({
+  query: orNotFound(z.object({ account_id: idSchema, date: dateSchema })),
+})(async (c, { query }) => {
+  const page = await renderEdit(c, query.account_id, query.date);
+  return page ?? c.notFound();
+});
 
 /** POST /balances (1つの口座・日付の残高を記録する。同じ口座・日付は上書き) */
-export async function recordBalance(c: AppContext) {
-  const form = await parseForm(c.req.raw, snapshotFormSchema);
+export const recordBalance = defineHandler({ form: form(snapshotFormSchema) })(async (
+  c,
+  { form },
+) => {
+  // 残高が不正でも、口座・日付が正しければ編集ページを再表示する
   const accountId = parseOrUndefined(idSchema, form.values.account_id);
   const date = parseOrUndefined(dateSchema, form.values.date);
   if (accountId === undefined || date === undefined) return c.notFound();
@@ -86,16 +90,15 @@ export async function recordBalance(c: AppContext) {
     return c.text("この口座・日付には記録できません", 400);
   }
   if (!form.success) {
-    return c.html((await renderEdit(c, accountId, date, form))!, 422);
+    c.status(422);
+    return (await renderEdit(c, accountId, date, form))!;
   }
   await upsertSnapshot(c.env.DB, c.var.user.id, form.data);
   return c.redirect("/balances", 303);
-}
+});
 
 /** POST /balances/:id/delete */
-export async function deleteBalance(c: AppContext) {
-  const id = parseOrUndefined(idSchema, c.req.param("id"));
-  if (id === undefined) return c.notFound();
-  await deleteSnapshot(c.env.DB, c.var.user.id, id);
+export const deleteBalance = defineHandler({ param: idParam })(async (c, { param }) => {
+  await deleteSnapshot(c.env.DB, c.var.user.id, param.id);
   return c.redirect("/balances", 303);
-}
+});

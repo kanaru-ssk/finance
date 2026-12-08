@@ -1,19 +1,21 @@
+import { z } from "zod";
+import { defineHandler } from "../factory.ts";
 import { monthEnd, monthRange, today as todayJst, toMonth } from "../lib/date.ts";
-import { parseOrUndefined } from "../lib/validation.ts";
 import { categoryMonthly, monthlyFlows } from "../repositories/reports.ts";
 import { listTransactions } from "../repositories/transactions.ts";
-import { yearSchema } from "../schemas/common.ts";
+import { optionalQuery, yearSchema } from "../schemas/common.ts";
 import { assetTrend } from "../services/asset-trend.ts";
-import type { AppContext } from "../types.ts";
 import { DashboardPage } from "../views/pages/dashboard.tsx";
 
 /** GET / (?year= で年ごとの収支・カテゴリ別集計の年を選ぶ) */
-export async function showDashboard(c: AppContext) {
+export const showDashboard = defineHandler({
+  query: z.object({ year: optionalQuery(yearSchema) }),
+})(async (c, { query }) => {
   const db = c.env.DB;
   const userId = c.var.user.id;
   const today = todayJst();
   const month = toMonth(today);
-  const year = parseOrUndefined(yearSchema, c.req.query("year")) ?? Number(today.slice(0, 4));
+  const year = query.year ?? Number(today.slice(0, 4));
   const from = `${year}-01-01`;
   const to = `${year}-12-31`;
   const [trend, thisMonth, flows, categories, recent] = await Promise.all([
@@ -23,7 +25,7 @@ export async function showDashboard(c: AppContext) {
     categoryMonthly(db, userId, from, to),
     listTransactions(db, userId, { from: "0000-01-01", to: "9999-12-31", limit: 10 }),
   ]);
-  return c.html(
+  return (
     <DashboardPage
       today={today}
       trend={trend}
@@ -33,6 +35,6 @@ export async function showDashboard(c: AppContext) {
       flows={flows}
       categories={categories}
       recent={recent}
-    />,
+    />
   );
-}
+});

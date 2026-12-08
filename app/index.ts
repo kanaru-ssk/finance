@@ -58,16 +58,16 @@ app.post("/balances/:id/delete", deleteBalance);
 app.get("/settings", showSettings);
 
 // 口座
-app.post("/accounts", (c) => createMaster(c, "accounts"));
-app.post("/accounts/:id", (c) => renameMaster(c, "accounts"));
-app.post("/accounts/:id/disable", (c) => setMasterDisabled(c, "accounts", true));
-app.post("/accounts/:id/enable", (c) => setMasterDisabled(c, "accounts", false));
+app.post("/accounts", createMaster("accounts"));
+app.post("/accounts/:id", renameMaster("accounts"));
+app.post("/accounts/:id/disable", setMasterDisabled("accounts", true));
+app.post("/accounts/:id/enable", setMasterDisabled("accounts", false));
 
 // カテゴリ
-app.post("/categories", (c) => createMaster(c, "categories"));
-app.post("/categories/:id", (c) => renameMaster(c, "categories"));
-app.post("/categories/:id/disable", (c) => setMasterDisabled(c, "categories", true));
-app.post("/categories/:id/enable", (c) => setMasterDisabled(c, "categories", false));
+app.post("/categories", createMaster("categories"));
+app.post("/categories/:id", renameMaster("categories"));
+app.post("/categories/:id/disable", setMasterDisabled("categories", true));
+app.post("/categories/:id/enable", setMasterDisabled("categories", false));
 
 // CSV エクスポート
 app.get("/export/assets.csv", exportAssets);

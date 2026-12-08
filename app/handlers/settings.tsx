@@ -1,7 +1,8 @@
-import { parseForm, parseOrUndefined } from "../lib/validation.ts";
+import { defineHandler } from "../factory.ts";
+import { form } from "../lib/validation.ts";
 import * as masters from "../repositories/masters.ts";
 import type { MasterTable } from "../repositories/masters.ts";
-import { idSchema } from "../schemas/common.ts";
+import { idParam } from "../schemas/common.ts";
 import { nameFormSchema } from "../schemas/master.ts";
 import type { AppContext } from "../types.ts";
 import { type MasterFormState, SettingsPage } from "../views/pages/settings.tsx";
@@ -19,54 +20,55 @@ async function render(c: AppContext, form?: MasterFormState) {
   return <SettingsPage accounts={accounts} categories={categories} form={form} />;
 }
 
-/** パスの :id が自分の口座・カテゴリなら ID を返す */
-async function findOwnedId(c: AppContext, table: MasterTable) {
-  const id = parseOrUndefined(idSchema, c.req.param("id"));
-  if (id === undefined) return undefined;
-  return (await masters.findMaster(c.env.DB, table, c.var.user.id, id)) ? id : undefined;
-}
-
 /** GET /settings */
-export async function showSettings(c: AppContext) {
-  return c.html(await render(c));
-}
+export const showSettings = defineHandler((c) => render(c));
 
 /** POST /accounts, /categories */
-export async function createMaster(c: AppContext, table: MasterTable) {
-  const userId = c.var.user.id;
-  const form = await parseForm(c.req.raw, nameFormSchema);
-  if (!form.success) {
-    return c.html(await render(c, { table, create: form }), 422);
-  }
-  if (await masters.existsMasterName(c.env.DB, table, userId, form.data.name)) {
-    const create = { values: { name: form.data.name }, errors: { name: DUPLICATE } };
-    return c.html(await render(c, { table, create }), 422);
-  }
-  await masters.createMaster(c.env.DB, table, userId, form.data.name);
-  return c.redirect(`/settings#${table}`, 303);
-}
+export const createMaster = (table: MasterTable) =>
+  defineHandler({ form: form(nameFormSchema) })(async (c, { form }) => {
+    const userId = c.var.user.id;
+    if (!form.success) {
+      c.status(422);
+      return render(c, { table, create: form });
+    }
+    if (await masters.existsMasterName(c.env.DB, table, userId, form.data.name)) {
+      c.status(422);
+      return render(c, {
+        table,
+        create: { values: { name: form.data.name }, errors: { name: DUPLICATE } },
+      });
+    }
+    await masters.createMaster(c.env.DB, table, userId, form.data.name);
+    return c.redirect(`/settings#${table}`, 303);
+  });
 
 /** POST /accounts/:id, /categories/:id */
-export async function renameMaster(c: AppContext, table: MasterTable) {
-  const userId = c.var.user.id;
-  const id = await findOwnedId(c, table);
-  if (id === undefined) return c.notFound();
-  const form = await parseForm(c.req.raw, nameFormSchema);
-  if (!form.success) {
-    return c.html(await render(c, { table, edit: { id, ...form } }), 422);
-  }
-  if (await masters.existsMasterName(c.env.DB, table, userId, form.data.name, id)) {
-    const edit = { id, values: { name: form.data.name }, errors: { name: DUPLICATE } };
-    return c.html(await render(c, { table, edit }), 422);
-  }
-  await masters.renameMaster(c.env.DB, table, userId, id, form.data.name);
-  return c.redirect(`/settings#${table}`, 303);
-}
+export const renameMaster = (table: MasterTable) =>
+  defineHandler({ param: idParam, form: form(nameFormSchema) })(
+    async (c, { param: { id }, form }) => {
+      const userId = c.var.user.id;
+      if (!(await masters.findMaster(c.env.DB, table, userId, id))) return c.notFound();
+      if (!form.success) {
+        c.status(422);
+        return render(c, { table, edit: { id, ...form } });
+      }
+      if (await masters.existsMasterName(c.env.DB, table, userId, form.data.name, id)) {
+        c.status(422);
+        return render(c, {
+          table,
+          edit: { id, values: { name: form.data.name }, errors: { name: DUPLICATE } },
+        });
+      }
+      await masters.renameMaster(c.env.DB, table, userId, id, form.data.name);
+      return c.redirect(`/settings#${table}`, 303);
+    },
+  );
 
 /** POST /accounts/:id/disable, /accounts/:id/enable, /categories/:id/disable, /categories/:id/enable */
-export async function setMasterDisabled(c: AppContext, table: MasterTable, disabled: boolean) {
-  const id = await findOwnedId(c, table);
-  if (id === undefined) return c.notFound();
-  await masters.setMasterDisabled(c.env.DB, table, c.var.user.id, id, disabled);
-  return c.redirect(`/settings#${table}`, 303);
-}
+export const setMasterDisabled = (table: MasterTable, disabled: boolean) =>
+  defineHandler({ param: idParam })(async (c, { param: { id } }) => {
+    const userId = c.var.user.id;
+    if (!(await masters.findMaster(c.env.DB, table, userId, id))) return c.notFound();
+    await masters.setMasterDisabled(c.env.DB, table, userId, id, disabled);
+    return c.redirect(`/settings#${table}`, 303);
+  });
