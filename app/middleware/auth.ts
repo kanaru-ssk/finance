@@ -1,11 +1,10 @@
-import { createMiddleware } from "hono/factory";
-import type { AppEnv } from "../types.ts";
+import { defineMiddleware } from "../factory.ts";
 
 export type User = { id: number; email: string };
 
 // ctx.access は Access の JWT をランタイムが検証したリクエストにだけ付く
-export const auth = createMiddleware<AppEnv>(async (c, next) => {
-  const access = (c.executionCtx as ExecutionContext).access;
+export const auth = defineMiddleware(async (c, next) => {
+  const access = c.executionCtx.access;
   if (!access) {
     return c.text("Forbidden", 403);
   }

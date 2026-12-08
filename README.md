@@ -25,11 +25,14 @@
 
 ## application
 
-UI は Hono の JSX を SSR するだけで、クライアントで動く JavaScript は無い。更新はすべて form の POST で行い、303 でリダイレクトする (PRG)。入力の検証は zod。
+UI は Hono の JSX を SSR するだけで、クライアントで動く JavaScript は無い。更新はすべて form の POST で行い、303 でリダイレクトする (PRG)。
+
+ハンドラーは Hono の `defineHandler` で定義し、パス・クエリ・フォームを zod で検証する。検証済みの値は型付きでハンドラーの引数に渡る。不正なパス (`:id`) は 404、不正なクエリは指定がないものとして扱い、フォームの誤りは入力値とエラーを付けてページを 422 で再表示する。
 
 ```
 app/
 ├── index.ts          # ミドルウェアと全エンドポイントの一覧
+├── factory.ts        # AppEnv の型が付いた defineHandler・defineMiddleware
 ├── middleware/       # 認証 (Cloudflare Access)
 ├── handlers/         # リクエストの処理 (入力の検証・データの読み書き・ページの描画・リダイレクト)
 ├── schemas/          # zod スキーマ (フォームの検証)
