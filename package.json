@@ -24,6 +24,7 @@
   "devDependencies": {
     "@cloudflare/vite-plugin": "^2.0.0-rc.9",
     "@cloudflare/vitest-plugin": "^1.10.3",
+    "@hono/cli": "^1.0.0",
     "@types/node": "^26.6.11",
     "cf": "^1.0.0-rc.7",
     "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.0",
