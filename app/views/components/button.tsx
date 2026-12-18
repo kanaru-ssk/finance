@@ -1,24 +1,23 @@
 import type { Child } from "hono/jsx";
-import styles from "./button.module.css";
 
 type Props = {
   children: Child;
-  /** secondary: 枠付き / primary: 主要な操作 / danger: 削除 / text: リンクの見た目 */
-  variant?: "secondary" | "primary" | "danger" | "text";
+  /** text: リンクの見た目 */
+  variant?: "default" | "primary" | "danger" | "text";
   /** 指定すると <a> で描画する */
   href?: string;
   type?: "submit" | "button";
 };
 
 /** ボタン。href を付けるとボタンの見た目のリンクになる */
-export function Button({ children, variant = "secondary", href, type = "submit" }: Props) {
-  const cls = variant === "secondary" ? styles.button : `${styles.button} ${styles[variant]}`;
+export function Button({ children, variant = "default", href, type = "submit" }: Props) {
+  const data = variant === "default" ? undefined : variant;
   return href ? (
-    <a class={cls} href={href}>
+    <a class="button" data-variant={data} href={href}>
       {children}
     </a>
   ) : (
-    <button type={type} class={cls}>
+    <button type={type} class="button" data-variant={data}>
       {children}
     </button>
   );

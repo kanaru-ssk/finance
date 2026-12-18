@@ -1,3 +1,4 @@
+import { HTTPException } from "hono/http-exception";
 import { defineMiddleware } from "../factory.ts";
 
 export type User = { id: number; email: string };
@@ -6,13 +7,13 @@ export type User = { id: number; email: string };
 export const auth = defineMiddleware(async (c, next) => {
   const access = c.executionCtx.access;
   if (!access) {
-    return c.text("Forbidden", 403);
+    throw new HTTPException(403);
   }
 
   const identity = await access.getIdentity();
   const email = identity?.email?.toLowerCase();
   if (!email) {
-    return c.text("Forbidden", 403);
+    throw new HTTPException(403);
   }
 
   const user = await findOrCreateUser(c.env.DB, email);

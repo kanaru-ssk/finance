@@ -1,5 +1,9 @@
 import { createFactory } from "hono/factory";
-import type { AppEnv } from "./types.ts";
+import type { Context } from "hono";
+import type { User } from "./middleware/auth.ts";
 
-/** AppEnv (Bindings・認証済みの user) の型が付いた defineHandler・defineMiddleware */
 export const { defineHandler, defineMiddleware } = createFactory<AppEnv>();
+
+export type AppEnv = { Bindings: Env; Variables: { user: User } };
+
+export type AppContext = Context<AppEnv>;

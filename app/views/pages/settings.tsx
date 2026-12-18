@@ -2,8 +2,6 @@ import type { Master, MasterTable } from "../../repositories/masters.ts";
 import { Button } from "../components/button.tsx";
 import { FieldError, FormAlert, type FormState, Input, TextInput } from "../components/form.tsx";
 import { Layout } from "../layout.tsx";
-import ui from "../components/ui.module.css";
-import styles from "./settings.module.css";
 
 const LABELS: Record<MasterTable, string> = {
   accounts: "口座",
@@ -33,9 +31,11 @@ type Props = {
 export function SettingsPage({ accounts, categories, form }: Props) {
   return (
     <Layout title="設定" path="/settings">
-      <h1>設定</h1>
-      <MasterSection table="accounts" items={accounts} form={form} />
-      <MasterSection table="categories" items={categories} form={form} />
+      <div class="settings-page">
+        <h1>設定</h1>
+        <MasterSection table="accounts" items={accounts} form={form} />
+        <MasterSection table="categories" items={categories} form={form} />
+      </div>
     </Layout>
   );
 }
@@ -53,11 +53,11 @@ function MasterSection({
   const create = form?.table === table ? form.create : undefined;
   const edit = form?.table === table ? form.edit : undefined;
   return (
-    <section class={ui.card} id={table}>
+    <section class="card" id={table}>
       <h2>{label}</h2>
-      <p class={`${ui.muted} ${ui.small}`}>{DESCRIPTIONS[table]}</p>
+      <p class="muted small">{DESCRIPTIONS[table]}</p>
       <FormAlert errors={create?.errors} />
-      <form method="post" action={`/${table}`} class={ui.row} style="margin-bottom: 12px">
+      <form method="post" action={`/${table}`} class="row add-form">
         <Input
           label={`${label}を追加`}
           name="name"
@@ -69,7 +69,7 @@ function MasterSection({
         <Button variant="primary">追加</Button>
       </form>
       {items.length === 0 ? (
-        <p class={ui.muted}>{label}がまだありません。</p>
+        <p class="muted">{label}がまだありません。</p>
       ) : (
         <table>
           <thead>
@@ -82,13 +82,9 @@ function MasterSection({
             {items.map((item) => {
               const editing = edit?.id === item.id ? edit : undefined;
               return (
-                <tr class={item.disabled_at ? ui.disabled : undefined}>
+                <tr class={item.disabled_at ? "disabled" : undefined}>
                   <td>
-                    <form
-                      method="post"
-                      action={`/${table}/${item.id}`}
-                      class={`${ui.row} ${styles.nameForm}`}
-                    >
+                    <form method="post" action={`/${table}/${item.id}`} class="row name-form">
                       <TextInput
                         name="name"
                         value={editing?.values?.name ?? item.name}
@@ -98,12 +94,12 @@ function MasterSection({
                         maxlength={50}
                       />
                       <Button>名前を変更</Button>
-                      {item.disabled_at && <span class={ui.badge}>無効</span>}
+                      {item.disabled_at && <span class="badge">無効</span>}
                     </form>
                     <FieldError message={editing?.errors?.name} />
                   </td>
                   <td>
-                    <div class={ui.actions}>
+                    <div class="actions">
                       <a
                         href={`/transactions?${table === "accounts" ? "account_id" : "category_id"}=${item.id}`}
                       >

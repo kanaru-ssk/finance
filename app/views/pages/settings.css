@@ -1,0 +1,9 @@
+@scope (.settings-page) {
+  .add-form {
+    margin-bottom: 12px;
+  }
+  /* ラベルのない入力欄・ボタン・「無効」バッジを縦の中央でそろえる */
+  .name-form {
+    align-items: center;
+  }
+}

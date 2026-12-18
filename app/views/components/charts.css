@@ -1,0 +1,46 @@
+@scope (.chart) {
+  :scope {
+    width: 100%;
+    height: auto;
+  }
+  text {
+    fill: var(--text-2);
+    font-size: 11px;
+  }
+  .grid-line {
+    stroke: var(--grid);
+    stroke-width: 1;
+  }
+  .zero-line {
+    stroke: var(--text-2);
+    stroke-width: 1;
+  }
+  .hit {
+    fill: transparent;
+  }
+  .hit:hover {
+    fill: var(--text-2);
+    fill-opacity: 0.08;
+  }
+}
+
+@scope (.chart-legend) {
+  :scope {
+    display: flex;
+    gap: 16px;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+  }
+  span::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin-right: 6px;
+    background: var(--series-1);
+  }
+  span[data-series="2"]::before {
+    background: var(--series-2);
+  }
+}

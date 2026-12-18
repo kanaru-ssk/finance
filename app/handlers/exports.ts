@@ -5,7 +5,7 @@ import { listAllTransactions } from "../repositories/transactions.ts";
 import { assetTrend } from "../services/asset-trend.ts";
 
 /** 資産推移: 全期間の月末 (当月は今日) 時点の口座別残高と合計 */
-export const exportAssets = defineHandler(async (c) => {
+export const exportAssetsHandler = defineHandler(async (c) => {
   const trend = await assetTrend(c.env.DB, c.var.user.id);
   const header = ["月", "基準日", ...trend.accounts.map((a) => a.name), "合計"];
   const rows = trend.points.map((p) => [p.month, p.date, ...p.balances, p.total]);
@@ -13,7 +13,7 @@ export const exportAssets = defineHandler(async (c) => {
 });
 
 /** 収支: 全取引 (振替を含む) */
-export const exportTransactions = defineHandler(async (c) => {
+export const exportTransactionsHandler = defineHandler(async (c) => {
   const rows = await listAllTransactions(c.env.DB, c.var.user.id);
   const header = [
     "ID",

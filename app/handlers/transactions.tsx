@@ -7,7 +7,7 @@ import * as transactions from "../repositories/transactions.ts";
 import type { TransactionRow } from "../repositories/transactions.ts";
 import { idParam, idSchema, monthSchema, optionalQuery } from "../schemas/common.ts";
 import { type TransactionFormOutput, transactionFormSchema } from "../schemas/transaction.ts";
-import type { AppContext } from "../types.ts";
+import type { AppContext } from "../factory.ts";
 import type { FormState } from "../views/components/form.tsx";
 import { TransactionFormPage } from "../views/pages/transaction-form.tsx";
 import { TransactionsPage } from "../views/pages/transactions.tsx";
@@ -117,7 +117,7 @@ const listQuery = z.object({
 const transactionForm = form(transactionFormSchema);
 
 /** GET /transactions */
-export const listTransactions = defineHandler({ query: listQuery })(async (c, { query }) => {
+export const transactionsHandler = defineHandler({ query: listQuery })(async (c, { query }) => {
   const month = query.month ?? toMonth(today());
   const { account_id: accountId, category_id: categoryId } = query;
   const [{ accounts, categories }, rows] = await Promise.all([
@@ -142,13 +142,16 @@ export const listTransactions = defineHandler({ query: listQuery })(async (c, { 
 });
 
 /** GET /transactions/new */
-export const newTransaction = defineHandler(async (c) => {
+export const newTransactionHandler = defineHandler(async (c) => {
   const masters = await loadMasters(c);
   return <TransactionFormPage action="/transactions" {...masters} values={{ date: today() }} />;
 });
 
 /** POST /transactions (収入・支出・振替) */
-export const createTransaction = defineHandler({ form: transactionForm })(async (c, { form }) => {
+export const createTransactionHandler = defineHandler({ form: transactionForm })(async (
+  c,
+  { form },
+) => {
   const masters = await loadMasters(c);
   const errors: FieldErrors = form.success ? {} : form.errors;
   if (form.success) {
@@ -180,39 +183,38 @@ async function renderEdit(c: AppContext, row: TransactionRow, form?: FormState) 
 }
 
 /** GET /transactions/:id/edit */
-export const editTransaction = defineHandler({ param: idParam })(async (c, { param }) => {
+export const editTransactionHandler = defineHandler({ param: idParam })(async (c, { param }) => {
   const row = await findOwned(c, param.id);
   if (!row) return c.notFound();
   return renderEdit(c, row);
 });
 
 /** POST /transactions/:id */
-export const updateTransaction = defineHandler({ param: idParam, form: transactionForm })(async (
-  c,
-  { param, form },
-) => {
-  const row = await findOwned(c, param.id);
-  if (!row) return c.notFound();
-  const masters = await loadMasters(c);
-  const errors: FieldErrors = form.success ? {} : form.errors;
-  if (form.success) {
-    if ((form.data.type === "transfer") !== Boolean(row.transfer_id)) {
-      errors._form = "収入・支出と振替は相互に変更できません";
-    } else {
-      const accountIds = [row.account_id, row.counter_account_id].filter((id) => id !== null);
-      checkSelections(errors, form.data, masters, { accountIds, categoryId: row.category_id });
+export const updateTransactionHandler = defineHandler({ param: idParam, form: transactionForm })(
+  async (c, { param, form }) => {
+    const row = await findOwned(c, param.id);
+    if (!row) return c.notFound();
+    const masters = await loadMasters(c);
+    const errors: FieldErrors = form.success ? {} : form.errors;
+    if (form.success) {
+      if ((form.data.type === "transfer") !== Boolean(row.transfer_id)) {
+        errors._form = "収入・支出と振替は相互に変更できません";
+      } else {
+        const accountIds = [row.account_id, row.counter_account_id].filter((id) => id !== null);
+        checkSelections(errors, form.data, masters, { accountIds, categoryId: row.category_id });
+      }
+      if (!hasErrors(errors)) {
+        await save(c, form.data, row);
+        return c.redirect(listUrl(form.data.input.date), 303);
+      }
     }
-    if (!hasErrors(errors)) {
-      await save(c, form.data, row);
-      return c.redirect(listUrl(form.data.input.date), 303);
-    }
-  }
-  c.status(422);
-  return renderEdit(c, row, { values: form.values, errors });
-});
+    c.status(422);
+    return renderEdit(c, row, { values: form.values, errors });
+  },
+);
 
 /** POST /transactions/:id/delete (振替は両側を削除する) */
-export const deleteTransaction = defineHandler({ param: idParam })(async (c, { param }) => {
+export const deleteTransactionHandler = defineHandler({ param: idParam })(async (c, { param }) => {
   const row = await findOwned(c, param.id);
   if (!row) return c.notFound();
   await transactions.deleteTransaction(c.env.DB, c.var.user.id, row);

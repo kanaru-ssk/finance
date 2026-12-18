@@ -1,0 +1,10 @@
+@scope (.dashboard-page) {
+  .hero {
+    font-size: 2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .accounts {
+    margin-top: 12px;
+  }
+}
