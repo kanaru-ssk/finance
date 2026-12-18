@@ -106,7 +106,7 @@ describe("取引", () => {
     expect(await edit.text()).toContain('value="1500"');
     const others = await request(`/transactions/${tx!.id}/edit`, { email: "mallory@example.com" });
     expect(others.status).toBe(404);
-    expect((await request("/transactions/abc/edit")).status).toBe(404);
+    expect((await request("/transactions/abc/edit")).status).toBe(400);
 
     await post(`/transactions/${tx!.id}`, {
       kind: "expense",
@@ -371,14 +371,14 @@ describe("不正なパス・クエリ", () => {
     "/transactions/0/edit",
     "/balances/edit",
     "/balances/edit?account_id=1&date=2026-13-01",
-  ])("GET %s は 404", async (path) => {
-    expect((await request(path)).status).toBe(404);
+  ])("GET %s は 400", async (path) => {
+    expect((await request(path)).status).toBe(400);
   });
 
   it.each(["/accounts/abc", "/categories/0/disable", "/balances/abc/delete"])(
-    "POST %s は 404",
+    "POST %s は 400",
     async (path) => {
-      expect((await post(path, { name: "x" })).status).toBe(404);
+      expect((await post(path, { name: "x" })).status).toBe(400);
     },
   );
 

@@ -38,6 +38,9 @@
 .spread h2 {
   margin: 0;
 }
+.mt {
+  margin-top: 16px;
+}
 .stacked {
   display: flex;
   flex-direction: column;
@@ -71,11 +74,11 @@
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 12px;
 }
-.statLabel {
+.stat-label {
   color: var(--text-2);
   font-size: 0.85rem;
 }
-.statValue {
+.stat-value {
   font-size: 1.25rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;

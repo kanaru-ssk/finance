@@ -5,8 +5,6 @@ import { Button } from "../components/button.tsx";
 import { Amount } from "../components/amount.tsx";
 import { DeleteButton, Select } from "../components/form.tsx";
 import { Layout } from "../layout.tsx";
-import ui from "../components/ui.module.css";
-import styles from "./transactions.module.css";
 
 type Props = {
   month: string;
@@ -37,44 +35,48 @@ export function TransactionsPage({
 
   return (
     <Layout title="取引" path="/transactions">
-      <div class={ui.spread}>
-        <div class={ui.pager}>
-          <a href={`/transactions${query({ month: addMonths(month, -1), ...filters })}`}>← 前月</a>
-          <strong>{month.replace("-", "年")}月</strong>
-          <a href={`/transactions${query({ month: addMonths(month, 1), ...filters })}`}>翌月 →</a>
-        </div>
-        <Button variant="primary" href="/transactions/new">
-          取引を記録
-        </Button>
-      </div>
-
-      <section>
-        <form method="get" action="/transactions" class={`${ui.row} ${styles.filter}`}>
-          <input type="hidden" name="month" value={month} />
-          <Select
-            label="口座"
-            name="account_id"
-            options={accounts}
-            value={accountId}
-            placeholder="すべて"
-          />
-          <Select
-            label="カテゴリ"
-            name="category_id"
-            options={categories}
-            value={categoryId}
-            placeholder="すべて"
-          />
-          <Button>絞り込み</Button>
-        </form>
-        {rows.length === 0 ? (
-          <p class={ui.muted}>この月の取引はありません。</p>
-        ) : (
-          <div class={styles.scroll}>
-            <TransactionTable rows={rows} />
+      <div class="transactions-page">
+        <div class="spread">
+          <div class="pager">
+            <a href={`/transactions${query({ month: addMonths(month, -1), ...filters })}`}>
+              ← 前月
+            </a>
+            <strong>{month.replace("-", "年")}月</strong>
+            <a href={`/transactions${query({ month: addMonths(month, 1), ...filters })}`}>翌月 →</a>
           </div>
-        )}
-      </section>
+          <Button variant="primary" href="/transactions/new">
+            取引を記録
+          </Button>
+        </div>
+
+        <section>
+          <form method="get" action="/transactions" class="row filter">
+            <input type="hidden" name="month" value={month} />
+            <Select
+              label="口座"
+              name="account_id"
+              options={accounts}
+              value={accountId}
+              placeholder="すべて"
+            />
+            <Select
+              label="カテゴリ"
+              name="category_id"
+              options={categories}
+              value={categoryId}
+              placeholder="すべて"
+            />
+            <Button>絞り込み</Button>
+          </form>
+          {rows.length === 0 ? (
+            <p class="muted">この月の取引はありません。</p>
+          ) : (
+            <div class="scroll">
+              <TransactionTable rows={rows} />
+            </div>
+          )}
+        </section>
+      </div>
     </Layout>
   );
 }
@@ -87,13 +89,13 @@ export function TransactionTable({
   actions?: boolean;
 }) {
   return (
-    <table>
+    <table class="transaction-table">
       <thead>
         <tr>
           <th>日付</th>
           <th>口座</th>
           <th>カテゴリ / 振替</th>
-          <th class={ui.num}>金額</th>
+          <th class="num">金額</th>
           <th>メモ</th>
           {actions && <th>操作</th>}
         </tr>
@@ -108,13 +110,13 @@ export function TransactionTable({
                 ? `振替 ${r.amount < 0 ? "→" : "←"} ${r.counter_account_name ?? ""}`
                 : r.category_name}
             </td>
-            <td class={ui.num}>
+            <td class="num">
               <Amount value={r.amount} sign />
             </td>
-            <td class={styles.wrap}>{r.memo}</td>
+            <td class="memo">{r.memo}</td>
             {actions && (
               <td>
-                <div class={`${ui.actions} ${styles.rowActions}`}>
+                <div class="actions row-actions">
                   <a href={`/transactions/${r.id}/edit`}>編集</a>
                   <DeleteButton action={`/transactions/${r.id}/delete`}>
                     {r.transfer_id ? "振替の両方の行を削除しますか？" : undefined}

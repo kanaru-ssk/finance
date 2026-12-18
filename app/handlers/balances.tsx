@@ -2,7 +2,7 @@ import { z } from "zod";
 import { defineHandler } from "../factory.ts";
 import { balancesAt, balanceTable } from "../lib/balance.ts";
 import { addDays, today as todayJst } from "../lib/date.ts";
-import { form, orNotFound, parseOrUndefined } from "../lib/validation.ts";
+import { form, parseOrUndefined } from "../lib/validation.ts";
 import {
   deleteSnapshot,
   loadBalanceSources,
@@ -11,13 +11,13 @@ import {
 import { listMasters } from "../repositories/masters.ts";
 import { snapshotFormSchema } from "../schemas/balance-snapshot.ts";
 import { dateSchema, idParam, idSchema } from "../schemas/common.ts";
-import type { AppContext } from "../types.ts";
+import type { AppContext } from "../factory.ts";
 import type { FormState } from "../views/components/form.tsx";
 import { BalanceEditPage } from "../views/pages/balance-edit.tsx";
 import { BalancesPage } from "../views/pages/balances.tsx";
 
 /** GET /balances (口座 × 日付の残高の表。今日・昨日の列は記録と取引から計算する) */
-export const showBalances = defineHandler(async (c) => {
+export const balancesHandler = defineHandler(async (c) => {
   const db = c.env.DB;
   const userId = c.var.user.id;
   const today = todayJst();
@@ -66,15 +66,15 @@ async function renderEdit(c: AppContext, accountId: number, date: string, form?:
 }
 
 /** GET /balances/edit?account_id=&date= */
-export const editBalance = defineHandler({
-  query: orNotFound(z.object({ account_id: idSchema, date: dateSchema })),
+export const editBalanceHandler = defineHandler({
+  query: z.object({ account_id: idSchema, date: dateSchema }),
 })(async (c, { query }) => {
   const page = await renderEdit(c, query.account_id, query.date);
   return page ?? c.notFound();
 });
 
 /** POST /balances (1つの口座・日付の残高を記録する。同じ口座・日付は上書き) */
-export const recordBalance = defineHandler({ form: form(snapshotFormSchema) })(async (
+export const recordBalanceHandler = defineHandler({ form: form(snapshotFormSchema) })(async (
   c,
   { form },
 ) => {
@@ -98,7 +98,7 @@ export const recordBalance = defineHandler({ form: form(snapshotFormSchema) })(a
 });
 
 /** POST /balances/:id/delete */
-export const deleteBalance = defineHandler({ param: idParam })(async (c, { param }) => {
+export const deleteBalanceHandler = defineHandler({ param: idParam })(async (c, { param }) => {
   await deleteSnapshot(c.env.DB, c.var.user.id, param.id);
   return c.redirect("/balances", 303);
 });

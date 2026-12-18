@@ -1,8 +1,6 @@
 import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
-import uiCss from "./components/ui.module.css?inline";
-import globalCss from "./global.css?inline";
-import styles from "./layout.module.css";
+import globalHref from "./global.css?url";
 
 /** ダッシュボードへはロゴから移動する */
 const NAV = [
@@ -10,24 +8,6 @@ const NAV = [
   { href: "/balances", label: "残高" },
   { href: "/settings", label: "設定" },
 ] as const;
-
-/**
- * CSS はすべて <style> に埋め込む。?inline で読み込んだ CSS Modules も、
- * クラス名は通常の import と同じになる。global.css → ui.module.css → 他の順に並べる
- */
-const CSS = [
-  globalCss,
-  uiCss,
-  ...Object.entries(
-    import.meta.glob<string>("./**/*.module.css", {
-      query: "?inline",
-      import: "default",
-      eager: true,
-    }),
-  )
-    .filter(([path]) => path !== "./components/ui.module.css")
-    .map(([, css]) => css),
-].join("");
 
 type Props = { title: string; path: string; children: Child };
 
@@ -41,15 +21,15 @@ export function Layout({ title, path, children }: Props) {
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <title>{`${title} | finance`}</title>
-          <style>{raw(CSS)}</style>
+          <link rel="stylesheet" href={globalHref} />
         </head>
-        <body>
-          <header class={styles.header}>
-            <div class={styles.inner}>
-              <a class={styles.brand} href="/">
+        <body class="layout">
+          <header class="header">
+            <div class="inner">
+              <a class="brand" href="/">
                 finance
               </a>
-              <nav class={styles.nav}>
+              <nav class="nav">
                 {NAV.map((n) => (
                   <a href={n.href} aria-current={n === current ? "page" : undefined}>
                     {n.label}
@@ -58,7 +38,7 @@ export function Layout({ title, path, children }: Props) {
               </nav>
             </div>
           </header>
-          <main class={styles.main}>{children}</main>
+          <main class="main">{children}</main>
         </body>
       </html>
     </>

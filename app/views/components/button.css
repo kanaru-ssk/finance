@@ -1,0 +1,35 @@
+/* input・select と同じ高さにそろえる */
+@scope (.button) {
+  :scope {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--control-height);
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  :scope[data-variant="primary"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+  :scope[data-variant="danger"] {
+    color: var(--danger);
+  }
+  /* リンクの見た目 (表の中の操作など) */
+  :scope[data-variant="text"] {
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    text-decoration: underline;
+  }
+}

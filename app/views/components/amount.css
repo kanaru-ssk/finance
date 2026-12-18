@@ -1,0 +1,8 @@
+@scope (.amount) {
+  :scope[data-sign="positive"] {
+    color: var(--positive);
+  }
+  :scope[data-sign="negative"] {
+    color: var(--danger);
+  }
+}

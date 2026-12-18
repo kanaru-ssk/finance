@@ -4,7 +4,7 @@ import * as masters from "../repositories/masters.ts";
 import type { MasterTable } from "../repositories/masters.ts";
 import { idParam } from "../schemas/common.ts";
 import { nameFormSchema } from "../schemas/master.ts";
-import type { AppContext } from "../types.ts";
+import type { AppContext } from "../factory.ts";
 import { type MasterFormState, SettingsPage } from "../views/pages/settings.tsx";
 
 // 設定 (/settings) と、口座 (/accounts)・カテゴリ (/categories) の追加・名前変更・無効化
@@ -21,10 +21,10 @@ async function render(c: AppContext, form?: MasterFormState) {
 }
 
 /** GET /settings */
-export const showSettings = defineHandler((c) => render(c));
+export const settingsHandler = defineHandler((c) => render(c));
 
 /** POST /accounts, /categories */
-export const createMaster = (table: MasterTable) =>
+export const createMasterHandler = (table: MasterTable) =>
   defineHandler({ form: form(nameFormSchema) })(async (c, { form }) => {
     const userId = c.var.user.id;
     if (!form.success) {
@@ -43,7 +43,7 @@ export const createMaster = (table: MasterTable) =>
   });
 
 /** POST /accounts/:id, /categories/:id */
-export const renameMaster = (table: MasterTable) =>
+export const renameMasterHandler = (table: MasterTable) =>
   defineHandler({ param: idParam, form: form(nameFormSchema) })(
     async (c, { param: { id }, form }) => {
       const userId = c.var.user.id;
@@ -65,7 +65,7 @@ export const renameMaster = (table: MasterTable) =>
   );
 
 /** POST /accounts/:id/disable, /accounts/:id/enable, /categories/:id/disable, /categories/:id/enable */
-export const setMasterDisabled = (table: MasterTable, disabled: boolean) =>
+export const setMasterDisabledHandler = (table: MasterTable, disabled: boolean) =>
   defineHandler({ param: idParam })(async (c, { param: { id } }) => {
     const userId = c.var.user.id;
     if (!(await masters.findMaster(c.env.DB, table, userId, id))) return c.notFound();

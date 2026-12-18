@@ -1,0 +1,71 @@
+/* ラベル + 入力欄 + エラー */
+@scope (.field) {
+  :scope {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.85rem;
+    color: var(--text-2);
+  }
+}
+
+/* input・select。button と同じ高さにそろえる */
+@scope (.control) {
+  :scope {
+    height: var(--control-height);
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1rem;
+    min-width: 0;
+  }
+  :scope[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+}
+
+@scope (.radio) {
+  :scope {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+}
+
+@scope (.alert) {
+  :scope {
+    background: var(--error-bg);
+    color: var(--danger);
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+  }
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+
+@scope (.confirm) {
+  :scope {
+    display: inline-block;
+  }
+  summary {
+    cursor: pointer;
+    color: var(--danger);
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  :scope[open] form {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 4px;
+  }
+}

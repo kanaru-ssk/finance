@@ -1,19 +1,17 @@
 import type { Child } from "hono/jsx";
 import type { FieldErrors, FormValues } from "../../lib/validation.ts";
 import { Button } from "./button.tsx";
-import ui from "./ui.module.css";
-import styles from "./form.module.css";
 
 export type FormState = { values?: FormValues; errors?: FieldErrors };
 
 export function FormAlert({ errors }: { errors?: FieldErrors }) {
   const message = errors?._form;
   if (!message && !(errors && Object.keys(errors).length > 0)) return null;
-  return <div class={styles.alert}>{message ?? "入力内容を確認してください"}</div>;
+  return <div class="alert">{message ?? "入力内容を確認してください"}</div>;
 }
 
 export function FieldError({ message }: { message?: string }) {
-  return message ? <span class={styles.error}>{message}</span> : null;
+  return message ? <span class="field-error">{message}</span> : null;
 }
 
 type TextInputProps = {
@@ -34,7 +32,7 @@ type TextInputProps = {
 export function TextInput({ name, value, invalid, type = "text", ...rest }: TextInputProps) {
   return (
     <input
-      class={styles.control}
+      class="control"
       type={type}
       name={name}
       value={value ?? ""}
@@ -51,7 +49,7 @@ type InputProps = Omit<TextInputProps, "invalid" | "aria-label"> & {
 
 export function Input({ label, error, ...rest }: InputProps) {
   return (
-    <label class={styles.field}>
+    <label class="field">
       {label}
       <TextInput invalid={!!error} {...rest} />
       <FieldError message={error} />
@@ -76,10 +74,10 @@ export function Select({ label, name, options, value, error, placeholder, requir
   const selected = value === undefined || value === null ? "" : String(value);
   const visible = options.filter((o) => !o.disabled_at || String(o.id) === selected);
   return (
-    <label class={styles.field}>
+    <label class="field">
       {label}
       <select
-        class={styles.control}
+        class="control"
         name={name}
         required={required}
         aria-invalid={error ? "true" : undefined}
@@ -108,7 +106,7 @@ export function Radio({
   children: Child;
 }) {
   return (
-    <label class={styles.radio}>
+    <label class="radio">
       <input type="radio" name={name} value={value} checked={checked} />
       {children}
     </label>
@@ -126,10 +124,10 @@ export function DeleteButton({
   children?: Child;
 }) {
   return (
-    <details class={styles.confirm}>
+    <details class="confirm">
       <summary aria-label={label ? "削除" : undefined}>{label ?? "削除"}</summary>
       <form method="post" action={action}>
-        <span class={ui.small}>{children ?? "削除しますか？"}</span>
+        <span class="small">{children ?? "削除しますか？"}</span>
         <Button variant="danger">削除する</Button>
       </form>
     </details>

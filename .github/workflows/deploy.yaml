@@ -2,7 +2,8 @@ name: Deploy
 
 on:
   release:
-    types: [published]
+    types:
+      - published
 
 permissions:
   contents: read
@@ -10,9 +11,6 @@ permissions:
 concurrency:
   group: deploy
   cancel-in-progress: false
-
-env:
-  CF_SEND_TELEMETRY: "false"
 
 jobs:
   test:
@@ -23,6 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0

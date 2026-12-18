@@ -21,6 +21,7 @@ export default defineConfig(async () => {
       }),
     ],
     test: {
+      css: true,
       setupFiles: ["./test/setup.ts"],
       provide: { migrations, schema },
     },

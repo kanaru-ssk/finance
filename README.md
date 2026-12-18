@@ -27,7 +27,7 @@
 
 UI は Hono の JSX を SSR するだけで、クライアントで動く JavaScript は無い。更新はすべて form の POST で行い、303 でリダイレクトする (PRG)。
 
-ハンドラーは Hono の `defineHandler` で定義し、パス・クエリ・フォームを zod で検証する。検証済みの値は型付きでハンドラーの引数に渡る。不正なパス (`:id`) は 404、不正なクエリは指定がないものとして扱い、フォームの誤りは入力値とエラーを付けてページを 422 で再表示する。
+ハンドラーは Hono の `defineHandler` で定義し、パス・クエリ・フォームを zod で検証する。検証済みの値は型付きでハンドラーの引数に渡る。不正なパス (`:id`) は 400、不正なクエリは指定がないものとして扱い、フォームの誤りは入力値とエラーを付けてページを 422 で再表示する。
 
 ```
 app/
@@ -41,12 +41,12 @@ app/
 ├── lib/              # 日付・金額・CSV・残高計算などの純粋な関数
 └── views/
     ├── layout.tsx
-    ├── global.css    # デザイントークンと要素のスタイル
+    ├── global.css    # デザイントークン・要素のスタイル・全 CSS の @import
     ├── components/   # UI 部品 (Button・Input・Select など)・SVG のグラフなど
     └── pages/        # ページ (props を受け取って表示するだけ)
 ```
 
-スタイルは CSS Modules で、コンポーネントと同じ場所に `*.module.css` として置く。複数の場所で使うクラスは `components/ui.module.css` にまとめる。input・select・button は要素を直接書かず、`components/` の `Button`・`Input`・`TextInput`・`Select`・`Radio` を使う (高さは `--control-height` でそろえる)。CSS は `?inline` で文字列として読み込み、`layout.tsx` が全ページの `<style>` に埋め込む。
+スタイルは素の CSS で、コンポーネント・ページと同じ場所に `*.css` として置き、`@scope` でルートのクラスの中に閉じる。複数の場所で使うクラスは `components/ui.css` にまとめる。input・select・button は要素を直接書かず、`components/` の `Button`・`Input`・`TextInput`・`Select`・`Radio` を使う (高さは `--control-height` でそろえる)。`global.css` がすべての CSS を `@import` し、`layout.tsx` が `<link>` で読み込む。
 
 ## database
 

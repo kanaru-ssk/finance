@@ -8,7 +8,7 @@ import { assetTrend } from "../services/asset-trend.ts";
 import { DashboardPage } from "../views/pages/dashboard.tsx";
 
 /** GET / (?year= で年ごとの収支・カテゴリ別集計の年を選ぶ) */
-export const showDashboard = defineHandler({
+export const dashboardHandler = defineHandler({
   query: z.object({ year: optionalQuery(yearSchema) }),
 })(async (c, { query }) => {
   const db = c.env.DB;
