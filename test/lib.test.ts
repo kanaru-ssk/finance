@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { balancesAt, balanceTable } from "../app/lib/balance.ts";
 import { toCsv } from "../app/lib/csv.ts";
 import { addDays, addMonths, monthEnd, monthRange, today } from "../app/lib/date.ts";
+import { formatCompactYen, formatYen } from "../app/lib/format.ts";
 import { snapshotFormSchema } from "../app/schemas/balance-snapshot.ts";
 import { transactionFormSchema } from "../app/schemas/transaction.ts";
 
@@ -141,6 +142,27 @@ describe("toCsv", () => {
       ],
     );
     expect(csv).toBe('﻿a,b\r\n"x,y","say ""hi"""\r\n\'=SUM(A1),-100\r\n,"改行\nあり"\r\n');
+  });
+});
+
+describe("format", () => {
+  it("formatYen は符号を ¥ の前に付ける", () => {
+    expect(formatYen(1234567)).toBe("¥1,234,567");
+    expect(formatYen(-500)).toBe("-¥500");
+    expect(formatYen(0)).toBe("¥0");
+  });
+
+  it("formatCompactYen は万・億で短くする", () => {
+    expect(formatCompactYen(9_999)).toBe("9,999");
+    expect(formatCompactYen(12_345)).toBe("1.2万");
+    expect(formatCompactYen(-50_000)).toBe("-5万");
+    expect(formatCompactYen(150_000_000)).toBe("1.5億");
+  });
+
+  it("formatCompactYen は丸めると 10000万 になる値は億で表す", () => {
+    expect(formatCompactYen(99_999_500)).toBe("1億");
+    expect(formatCompactYen(-99_999_500)).toBe("-1億");
+    expect(formatCompactYen(99_994_999)).toBe("9999.5万");
   });
 });
 
