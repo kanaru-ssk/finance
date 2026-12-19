@@ -74,3 +74,9 @@ npm run db:bookmark
 npm run db:restore -- --bookmark <bookmark>
 npm run db:restore -- --timestamp 2026-12-01T00:00:00+09:00
 ```
+
+## deployment
+
+main にマージすると、本番の D1 にマイグレーションを適用してからデプロイする。PR を作成・更新すると `pr-<number>` という名前のプレビューをデプロイして URL を PR にコメントし、PR をクローズ・マージするとプレビューを削除する。リポジトリの secrets に `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` を設定する。
+
+プレビューは本番と同じ D1 を使い、マイグレーションは適用しない。
