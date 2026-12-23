@@ -30,9 +30,6 @@
     "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.4001",
     "vite-plus": "^1.11.1"
   },
-  "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.4001"
-  },
   "config": {
     "d1DatabaseId": "c8ffd0f8-0b5c-450c-b413-5a5225dfca20"
   }
