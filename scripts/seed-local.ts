@@ -1,4 +1,4 @@
-// ローカルの D1 (npm run dev と同じ .cloudflare/state) に db/seed.sql を流し込む。
+// ローカルの D1 (npm run dev と同じ .cloudflare/state) に db/seeds/seed.sql を流し込む。
 // cf d1 には SQL ファイルをローカルで実行するコマンドが無いので、D1 の実体の SQLite ファイルを直接開く。
 import { readdir, readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
@@ -18,7 +18,7 @@ if (files.length !== 1) {
   process.exit(1);
 }
 
-const sql = await readFile(new URL("../db/seed.sql", import.meta.url), "utf8");
+const sql = await readFile(new URL("../db/seeds/seed.sql", import.meta.url), "utf8");
 const db = new DatabaseSync(new URL(files[0]!, dir).pathname);
 try {
   // D1 と同じく外部キー制約を有効にし、途中で失敗したら全て取り消す

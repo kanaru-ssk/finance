@@ -1,29 +1,21 @@
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vite-plus";
 
-export default defineConfig(async () => {
-  const migrations = await readD1Migrations("db/migrations");
-  const schema = await readD1Migrations({
-    projectPath: ".",
-    migrationsDir: "db",
-    migrationsPattern: "db/schema.sql",
-  });
-
-  return {
-    plugins: [
-      cloudflareTest({
-        config: true,
-        main: "./app/index.ts",
-        remoteBindings: false,
-        miniflare: {
-          d1Databases: { SCHEMA_DB: "schema" },
+export default defineConfig({
+  plugins: [
+    // テストは Workers 上で動き、ファイルを読めないため、SQL はバインディングで渡す。
+    cloudflareTest(async () => ({
+      config: true,
+      miniflare: {
+        d1Databases: ["SCHEMA_DB"],
+        bindings: {
+          TEST_SCHEMA: await readD1Migrations("db"), // db/schema.sql
+          TEST_MIGRATIONS: await readD1Migrations("db/migrations"),
         },
-      }),
-    ],
-    test: {
-      css: true,
-      setupFiles: ["./test/setup.ts"],
-      provide: { migrations, schema },
-    },
-  };
+      },
+    })),
+  ],
+  test: {
+    setupFiles: ["./app/testing/setup.ts"],
+  },
 });
