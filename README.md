@@ -31,19 +31,20 @@ UI は Hono の JSX を SSR するだけで、クライアントで動く JavaSc
 
 ```
 app/
-├── index.ts          # ミドルウェアと全エンドポイントの一覧
-├── factory.ts        # AppEnv の型が付いた defineHandler・defineMiddleware
-├── middleware/       # 認証 (Cloudflare Access)
-├── handlers/         # リクエストの処理 (入力の検証・データの読み書き・ページの描画・リダイレクト)
-├── schemas/          # zod スキーマ (フォームの検証)
-├── repositories/     # D1 へのクエリ
-├── services/         # 複数のリポジトリを組み合わせた計算 (資産推移)
-├── lib/              # 日付・金額・CSV・残高計算などの純粋な関数
-└── views/
-    ├── layout.tsx
-    ├── global.css    # デザイントークン・要素のスタイル・全 CSS の @import
-    ├── components/   # UI 部品 (Button・Input・Select など)・SVG のグラフなど
-    └── pages/        # ページ (props を受け取って表示するだけ)
+├── index.ts              # Worker のエントリーポイント
+├── http/
+│   ├── app.ts            # ミドルウェアと全エンドポイントの一覧
+│   ├── factory.ts        # AppEnv の型が付いた defineHandler・defineMiddleware
+│   ├── handlers/         # 1 エンドポイント 1 ファイル。画面とフォームは page/、CSV は export/ に置く。共通の処理は shared.tsx
+│   ├── middleware/       # 認証 (Cloudflare Access)・レート制限
+│   └── views/
+│       ├── layout.tsx
+│       ├── global.css    # デザイントークン・要素のスタイル・全 CSS の @import
+│       ├── components/   # UI 部品 (Button・Input・Select など)・SVG のグラフなど
+│       └── pages/        # ページ (props を受け取って表示するだけ)
+├── models/<entity>/      # スキーマ・型・計算と、D1 へのクエリ (repository.ts)
+├── lib/                  # 日付・金額・CSV・入力の検証などの共通の関数とスキーマ
+└── testing/              # テスト用のヘルパー
 ```
 
 スタイルは素の CSS で、コンポーネント・ページと同じ場所に `*.css` として置き、`@scope` でルートのクラスの中に閉じる。複数の場所で使うクラスは `components/ui.css` にまとめる。input・select・button は要素を直接書かず、`components/` の `Button`・`Input`・`TextInput`・`Select`・`Radio` を使う (高さは `--control-height` でそろえる)。`global.css` がすべての CSS を `@import` し、`layout.tsx` が `<link>` で読み込む。
